@@ -1,0 +1,3920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaRatio Studio — Colour Swatch, Ratio &amp; Musical Harmony Engine</title>
+  <style>
+    :root {
+      --color-paper: #FFFFFF;
+      --color-ink: #0D0D0F;
+      --color-fog: #F4F4F0;
+      --color-mid-grey: #5C5C62;
+      --color-emerald: #00A86B;
+      --color-citrine: #FFC400;
+      --color-vermilion: #FF3A1D;
+      --color-cobalt: #1D3BFF;
+
+      --font-display: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-body: 'Neue Haas Grotesk Text Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-serif: 'Warbler Display', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Galix Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+      --gutter: 16px;
+      --rule: 1px solid var(--color-ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FAFAFA;
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .swiss-page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 32px 56px;
+      background-color: var(--color-paper);
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-9 { grid-column: span 9; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    @media (max-width: 1024px) {
+      .col-8, .col-7, .col-6, .col-5, .col-4, .col-3, .col-9 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .swiss-page { padding: 16px 14px 36px; }
+    }
+
+    .t-display-l {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(28px, 3.2vw, 44px);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .t-heading {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .t-lead {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.4;
+      letter-spacing: -0.005em;
+      margin: 0;
+    }
+
+    .t-subhead {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .t-label {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-ink);
+    }
+
+    .t-meta {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 11px;
+      line-height: 1.4;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-mid-grey);
+    }
+
+    .t-caption {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--color-mid-grey);
+    }
+
+    .t-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .accent-bar {
+      width: 48px;
+      height: 6px;
+      margin-bottom: 10px;
+    }
+    .accent-bar-full {
+      width: 100%;
+      height: 6px;
+      margin-bottom: 10px;
+    }
+    .bg-vermilion { background-color: var(--color-vermilion); }
+    .bg-emerald { background-color: var(--color-emerald); }
+    .bg-cobalt { background-color: var(--color-cobalt); }
+    .bg-citrine { background-color: var(--color-citrine); }
+    .bg-ink { background-color: var(--color-ink); }
+    .bg-fog { background-color: var(--color-fog); }
+
+    .hairline-top { border-top: var(--rule); padding-top: 12px; }
+    .hairline-bottom { border-bottom: var(--rule); padding-bottom: 12px; }
+
+    .master-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 8px;
+      border-bottom: var(--rule);
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--color-vermilion);
+      border-color: var(--color-vermilion);
+      color: var(--color-paper);
+    }
+    .btn-accent {
+      background: var(--color-cobalt);
+      border-color: var(--color-cobalt);
+      color: var(--color-paper);
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+    }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 9.5px;
+    }
+    .btn.active {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 8px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--color-cobalt);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--color-ink);
+      outline: none;
+      margin: 8px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      background: var(--color-ink);
+      border: 2px solid var(--color-paper);
+      outline: 1px solid var(--color-ink);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      background: var(--color-ink);
+      border: 2px solid var(--color-paper);
+      outline: 1px solid var(--color-ink);
+      cursor: pointer;
+    }
+
+    .fog-panel {
+      background: var(--color-fog);
+      padding: 20px;
+    }
+
+    /* Trending Coolors-style Strip */
+    .trending-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .trending-card {
+      background: var(--color-fog);
+      padding: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color 0.12s ease;
+    }
+    .trending-card:hover {
+      border-color: var(--color-ink);
+    }
+    .trending-bars {
+      display: flex;
+      height: 36px;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    .trending-bars div {
+      flex: 1;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .swatch-card {
+      background: #FFFFFF;
+      border: 1px solid #E0E0DA;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.12s ease;
+    }
+    .swatch-card.selected {
+      border-color: var(--color-ink);
+      outline: 1.5px solid var(--color-ink);
+    }
+
+    .swatch-chip {
+      height: 164px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px;
+    }
+
+    .pantone-mark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--color-ink);
+      text-transform: uppercase;
+    }
+    .pantone-code-line {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-top: 2px;
+    }
+    .pantone-name-line {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 13px;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 6px;
+    }
+
+    .swatch-chip-split {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .chip-badge {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      background: rgba(13, 13, 15, 0.85);
+      color: #FFFFFF;
+    }
+    .chip-badge-warn {
+      background: var(--color-citrine);
+      color: var(--color-ink);
+      font-weight: 700;
+    }
+
+    .swatch-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .swatch-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .swatch-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-mid-grey);
+    }
+
+    .swatch-role-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border: 1px solid var(--color-ink);
+      background: var(--color-paper);
+      cursor: pointer;
+    }
+    .swatch-role-pill.primary {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 0;
+      border-bottom: 1px solid #DCDCD5;
+      cursor: pointer;
+    }
+    .spec-row:hover {
+      color: var(--color-cobalt);
+    }
+    .spec-row:last-child {
+      border-bottom: none;
+    }
+
+    .ramp-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      height: 18px;
+      margin-top: 2px;
+    }
+    .ramp-step {
+      height: 100%;
+      cursor: pointer;
+      position: relative;
+    }
+    .ramp-step:hover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--color-ink);
+    }
+
+    .ratio-bar {
+      display: flex;
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--color-ink);
+      overflow: hidden;
+    }
+    .ratio-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      transition: width 0.2s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .poster-preview {
+      border: 1px solid var(--color-ink);
+      min-height: 220px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      position: relative;
+    }
+    .poster-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .matrix-wrap {
+      overflow-x: auto;
+    }
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    table.matrix-table th, table.matrix-table td {
+      border: 1px solid #D4D4CE;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.matrix-table th {
+      background: var(--color-fog);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 9.5px;
+    }
+    .matrix-cell-btn {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .matrix-cell-btn:hover {
+      outline: 1px solid var(--color-ink);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      font-weight: 600;
+    }
+    .badge-pass { background: var(--color-emerald); color: #FFFFFF; }
+    .badge-warn { background: var(--color-citrine); color: var(--color-ink); }
+    .badge-fail { background: var(--color-vermilion); color: #FFFFFF; }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--color-ink);
+      color: var(--color-paper);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+
+    .section-block {
+      margin-top: 34px;
+    }
+  
+    .btn, select, input[type="text"], input[type="number"], .fog-panel, .swatch-card, .trending-card, .poster-preview, .ratio-bar, #dropZone, #typeSpecimenBox {
+      border-radius: 5px;
+    }
+    .swatch-card, .fog-panel, .trending-card {
+      box-shadow: 0 2px 10px rgba(13, 13, 15, 0.05);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .swatch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(13, 13, 15, 0.09);
+    }
+    .swatch-chip {
+      border-radius: 5px 5px 0 0;
+      overflow: hidden;
+    }
+    .floating-swatch-dock {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid #D8D8D2;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 14px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(13, 13, 15, 0.08);
+    }
+    .dock-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 8px;
+      border: 1px solid #D4D4CE;
+      border-radius: 4px;
+      background: #FFFFFF;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      transition: border-color 0.12s ease, transform 0.12s ease;
+    }
+    .dock-chip:hover {
+      border-color: var(--color-ink);
+      transform: translateY(-1px);
+    }
+    .dock-chip.active {
+      border-color: var(--color-ink);
+      background: var(--color-fog);
+      font-weight: 600;
+    }
+    .dock-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(13, 13, 15, 0.2);
+      flex-shrink: 0;
+    }
+    .sticky-inspector {
+      position: sticky;
+      top: 76px;
+    }
+    @media (max-width: 1024px) {
+      .sticky-inspector { position: static; }
+    }
+
+  
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 14px;
+    }
+    .audit-card {
+      border: 1px solid #D8D8D2;
+      border-radius: 5px;
+      background: #FFFFFF;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      text-align: left;
+      padding: 0;
+    }
+    .audit-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--color-ink);
+    }
+    .audit-card.selected {
+      border-color: var(--color-cobalt);
+      outline: 2px solid var(--color-cobalt);
+    }
+    .audit-preview {
+      height: 132px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(13,13,15,0.08);
+    }
+    .audit-meta {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-ink);
+    }
+
+  
+    .report-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 13, 15, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: auto;
+    }
+    .report-modal-backdrop.open {
+      display: flex;
+    }
+    .report-modal-shell {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .report-modal-bar {
+      background: #FFFFFF;
+      border-radius: 6px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border: 1px solid #0D0D0F;
+    }
+    .a4-landscape-sheet {
+      width: 100%;
+      min-height: 760px;
+      background: #FFFFFF;
+      color: #0D0D0F;
+      padding: 24px 30px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #0D0D0F;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      body > *:not(#reportModal) { display: none !important; }
+      #reportModal {
+        position: static !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .report-modal-bar { display: none !important; }
+      .a4-landscape-sheet {
+        width: 297mm !important;
+        height: 210mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 14mm 16mm 12mm !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="swiss-page">
+    <div class="accent-bar bg-vermilion"></div>
+    <header class="master-header">
+      <div>
+        <div class="t-meta">CHROMARATIO STUDIO // COLOUR RATIO, MUSICAL HARMONY &amp; READABILITY ENGINE</div>
+      </div>
+      <div class="t-meta" id="headerFolio">4 SWATCHES · ISO 12647-2 COATED · CVD: NORMAL</div>
+    </header>
+
+    <section class="grid-12 hairline-bottom" style="padding-bottom: 18px;">
+      <div class="col-7">
+        <div class="t-label" style="margin-bottom: 6px;">01 / SPECIMEN WORKBENCH · PRESS SPACEBAR TO ROLL UNLOCKED</div>
+        <h1 class="t-display-l">Precision Colour Ratios &amp; Cross-Media Swatches</h1>
+        <p class="t-lead" style="margin-top: 10px; max-width: 64ch;">
+          Perceptual CIE L*a*b* engine with Pantone-style ink reference matching, musical hue harmony modes, ISO/IEC 40500 + APCA Lc scoring, and vector-ready output.
+        </p>
+      </div>
+      <div class="col-5" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+        <div class="fog-panel" style="padding: 12px;">
+          <div class="t-label" style="margin-bottom: 8px;">SYSTEM CONTROLS &amp; EXPORT</div>
+          <div class="toolbar-row">
+            <button class="btn btn-primary" id="btnAddSwatch">+ Add Swatch</button>
+            <button class="btn btn-accent" id="btnGenerateHarmonies">Generate Secondary</button>
+            <button class="btn" id="btnRollUnlocked" title="Shortcut: Spacebar">Roll Unlocked</button>
+            <label class="btn" for="importImageInput" id="lblLoadImage">Load Image</label>
+            <label class="btn" for="importAseInput" id="lblLoadAse">Import .ASE</label>
+            <input type="file" id="importImageInput" accept="image/*,.png,.jpg,.jpeg,.webp,.svg" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;" />
+            <input type="file" id="importAseInput" accept=".ase,application/octet-stream" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;" />
+            <button class="btn" id="btnUndo" disabled title="Undo">Undo</button>
+            <button class="btn" id="btnRedo" disabled title="Redo">Redo</button>
+            <button class="btn" id="btnExportSvg">Export SVG</button>
+            <button class="btn" id="btnExportPng">Export PNG 2x</button>
+            <button class="btn" id="btnExportAse">Export .ASE</button>
+            <button class="btn" id="btnCopyCss">Copy CSS</button>
+            <button class="btn btn-primary" id="btnOpenReport">Client Report</button>
+          </div>
+          <div id="dropZone" style="margin-top:8px; padding:7px 10px; border:1px dashed #86868A; background:#FFFFFF; font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.05em; text-transform:uppercase; color:#86868A;">
+            DROP IMAGE/.ASE HERE · OR PRESS CMD+V / CTRL+V TO PASTE AN IMAGE
+          </div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <input type="text" id="pastePaletteInput" placeholder="Paste Hex codes or Coolors URL..." style="flex:1;" aria-label="Paste Hex codes or Coolors URL" />
+            <button class="btn btn-sm" id="btnParsePalette">Import Text</button>
+          </div>
+        </div>
+        <div class="toolbar-row" style="justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="t-label">CMYK PROFILE</span>
+            <select id="cmykProfileSelect" aria-label="CMYK Ink Profile">
+              <option value="coated">ISO 12647-2 Coated (300% TIC)</option>
+              <option value="uncoated">PSO Uncoated / FOGRA47 (260% TIC)</option>
+              <option value="digital">Digital / Indigo High-Gamut (280% TIC)</option>
+              <option value="newsprint">Matte / Newsprint (240% TIC)</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="t-label">LABELS</span>
+            <select id="roleSetSelect" aria-label="Role Label Set">
+              <option value="ui">UI / Digital Tokens</option>
+              <option value="pub">Publication / Print</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="t-label">VISION (ISO 9241)</span>
+            <select id="cvdSelect" aria-label="Colour Vision Simulation">
+              <option value="normal">Normal Trichromatic</option>
+              <option value="protanopia">Protanopia (Red-Weak)</option>
+              <option value="deuteranopia">Deuteranopia (Green-Weak)</option>
+              <option value="tritanopia">Tritanopia (Blue-Weak)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Sticky Main Swatch Dock -->
+    <div class="floating-swatch-dock" id="floatingDock" aria-label="Floating Main Swatch Bar">
+      <div class="dock-chips" id="floatingDockChips"></div>
+      <div class="toolbar-row">
+        <span class="t-meta" id="dockActiveLabel">ACTIVE</span>
+        <button class="btn btn-sm" id="btnDockUndo" disabled title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
+        <button class="btn btn-sm" id="btnDockRedo" disabled title="Redo (Ctrl/Cmd+Y)">↷ Redo</button>
+        <button class="btn btn-sm" id="btnDockRoll">Roll</button>
+        <button class="btn btn-sm btn-primary" id="btnDockOptimise">Optimise</button>
+        <button class="btn btn-sm btn-accent" id="btnDockReport">Client Report</button>
+      </div>
+    </div>
+
+    <!-- Coolors-Inspired Curated & Trending Palette Explorer -->
+    <section class="section-block" style="margin-top: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div class="t-label">CURATED &amp; TRENDING PALETTE PRESETS (CLICK TO LOAD)</div>
+        <div class="toolbar-row">
+          <input type="text" id="finderHexInput" placeholder="Color Finder: #1F38DD" style="width: 170px;" aria-label="Color Finder Hex Input" />
+          <button class="btn btn-sm" id="btnApplyFinder">Load Hex</button>
+        </div>
+      </div>
+      <div class="trending-strip" id="trendingStrip"></div>
+    </section>
+
+    <!-- Main 12-Col Workbench: Swatches (8 cols) + Mode Inspector (4 cols) -->
+    <section class="grid-12 section-block">
+      <div class="col-8">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div class="accent-bar bg-cobalt" style="width: 32px; height: 5px; margin-bottom: 6px;"></div>
+            <div class="t-label">02 / SWATCH SPECIMEN DECK (CLICK VALUES TO COPY)</div>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-sm active" id="btnViewSplit">Screen + Print Split</button>
+            <button class="btn btn-sm" id="btnViewScreen">Screen Only</button>
+          </div>
+        </div>
+        <div class="swatch-grid" id="swatchGrid"></div>
+      </div>
+
+      <div class="col-4">
+        <div class="sticky-inspector">
+        <div class="accent-bar-full bg-ink"></div>
+        <div class="t-label" style="margin-bottom: 8px;">03 / COLOUR MODE &amp; INK FINDER</div>
+        <div class="fog-panel" id="inspectorPanel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
+            <div>
+              <div class="t-meta" id="inspCode">STEPH-01</div>
+              <input type="text" id="inspNameInput" value="SLV Ink" aria-label="Swatch Name" style="font-family: var(--font-display); font-weight: 600; font-size: 16px; padding: 4px 6px; width: 170px; margin-top: 2px;" />
+            </div>
+            <div id="inspPreviewBox" style="width: 52px; height: 52px; border: 1px solid var(--color-ink);"></div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin-bottom: 12px;">
+            <input type="text" id="inspHexInput" value="#0D0D0F" aria-label="Hex Value" maxlength="7" />
+            <button class="btn btn-sm" id="btnToggleLock">Lock</button>
+            <button class="btn btn-sm" id="btnDeleteSwatch" title="Remove Swatch">Del</button>
+          </div>
+
+          <div class="toolbar-row" style="margin-bottom: 12px; border-bottom: var(--rule); padding-bottom: 10px;">
+            <button class="btn btn-sm active" data-mode="lab">L*a*b*</button>
+            <button class="btn btn-sm" data-mode="rgb">RGB</button>
+            <button class="btn btn-sm" data-mode="cmyk">CMYK</button>
+          </div>
+
+          <div id="sliderContainer"></div>
+
+          <!-- Pantone-style Closest Ink Reference -->
+          <div class="hairline-top" style="margin-top: 12px;">
+            <div class="t-label" style="margin-bottom: 4px;">CLOSEST INK REFERENCE (COLOR FINDER)</div>
+            <div id="pmsMatchReport" class="t-mono" style="color: var(--color-ink);"></div>
+          </div>
+
+          <div class="hairline-top" style="margin-top: 12px;">
+            <div class="t-label" style="margin-bottom: 6px;">PRINT GAMUT &amp; SOFT-PROOF</div>
+            <div id="gamutReport" class="t-caption" style="color: var(--color-ink);"></div>
+          </div>
+
+          <div class="hairline-top" style="margin-top: 12px;">
+            <div class="t-label" style="margin-bottom: 6px;">LCH TONAL RAMP (CLICK TO APPLY)</div>
+            <div class="ramp-strip" id="inspRamp"></div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Publication & Website Mockup Stage (Directly Under Main Swatch Deck) -->
+    <section class="grid-12 section-block hairline-top">
+      <div class="col-12">
+        <div class="accent-bar bg-vermilion" style="width: 48px; height: 6px; margin-bottom: 8px;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+          <div>
+            <div class="t-label">LIVE CONTEXT PREVIEW // TYPOGRAPHY SCALES &amp; BACKGROUNDS</div>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:2px;">
+              <h2 class="t-heading">Publication Spread &amp; Website Preview</h2>
+              <span id="contextTotalScoreBadge" class="badge badge-pass" style="font-size:11px; padding:4px 9px;">SCORE 0 / 100</span>
+              <span id="contextScoreDetail" class="t-mono" style="font-size:11px; color:var(--color-mid-grey);"></span>
+            </div>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-sm active" data-context-mode="both">Side-by-Side</button>
+            <button class="btn btn-sm" data-context-mode="website">Website UI</button>
+            <button class="btn btn-sm" data-context-mode="publication">Publication Spread</button>
+            <button class="btn btn-sm btn-accent" id="btnShuffleContext">Shuffle Combo</button>
+            <button class="btn btn-sm" id="btnAutoShuffle">Auto-Shuffle: Off</button>
+            <button class="btn btn-sm" id="btnResetContextCombo">Reset Roles</button>
+            <select id="previewBgSelect" aria-label="Preview Background Swatch" style="font-size:10.5px; padding:5px 8px;"></select>
+          </div>
+        </div>
+        <div id="contextSlotBar" class="fog-panel" style="padding:10px 12px; margin-bottom:14px; display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px;"></div>
+        <div id="liveContextStage" style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;"></div>
+      </div>
+    </section>
+
+    <!-- ISO & APCA Readability Matrix + Optimise Mode -->
+    <section class="grid-12 section-block hairline-top">
+      <div class="col-8">
+        <div class="accent-bar-full bg-vermilion"></div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <div class="t-label">07 / READABILITY AUDIT (WCAG 2.1 REC 2025-05-06 + APCA Lc)</div>
+            <h2 class="t-heading">Foreground × Background Contrast Audit</h2>
+          </div>
+          <div class="toolbar-row" id="auditControls">
+            <button class="btn btn-sm active" data-audit-filter="all">All Pairs</button>
+            <button class="btn btn-sm" data-audit-filter="pass">AA / AAA</button>
+            <button class="btn btn-sm" data-audit-filter="ui">UI 3:1</button>
+            <button class="btn btn-sm" data-audit-filter="fail">Fail</button>
+            <button class="btn btn-sm" id="btnToggleAuditView">Matrix View</button>
+          </div>
+        </div>
+        <div class="audit-grid" id="auditGrid"></div>
+        <div class="matrix-wrap" id="matrixWrap" style="display: none;">
+          <table class="matrix-table" id="contrastMatrix"></table>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="accent-bar-full bg-cobalt"></div>
+        <div class="t-label" style="margin-bottom: 4px;">08 / MULTIMEDIA OPTIMISE MODE</div>
+        <h2 class="t-heading" style="margin-bottom: 10px;">Perceptual LCH Nudging</h2>
+
+        <div class="fog-panel">
+          <div class="t-label" style="margin-bottom: 6px;">OPTIMISATION TARGET</div>
+          <select id="optimiseTarget" style="width: 100%; margin-bottom: 10px;" aria-label="Optimisation Target">
+            <option value="digital_aa">Digital Readability (APCA Lc 75+ / WCAG 4.5:1)</option>
+            <option value="strict_aaa">Strict Accessibility (APCA Lc 90+ / WCAG 7:1)</option>
+            <option value="cross_media">Cross-Media Print + Digital (CMYK Gamut + AA)</option>
+          </select>
+
+          <div class="toolbar-row" style="margin-bottom: 10px;">
+            <button class="btn btn-primary" id="btnRunOptimise">Find Optimise Options</button>
+            <button class="btn btn-sm btn-accent" id="btnApplySelectedOpt" disabled>Apply Selected</button>
+            <button class="btn btn-sm" id="btnToggleBeforeAfter" disabled>Before / After</button>
+            <button class="btn btn-sm" id="btnRevertOptimise" disabled>Revert</button>
+          </div>
+
+          <div id="optimiseLog" class="t-caption" style="color: var(--color-ink); min-height: 28px; margin-bottom: 8px;">
+            Click <strong>Find Optimise Options</strong> to preview LCH-nudged candidates per swatch, pick your preferred option, and apply.
+          </div>
+          <div id="optimiseOptionsList" style="display:flex; flex-direction:column; gap:10px; max-height:520px; overflow-y:auto;"></div>
+
+          <div class="hairline-top" style="margin-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div class="t-label">WEBAIM-STYLE PAIR CHECKER</div>
+              <button class="btn btn-sm" id="btnSwapPair">Swap FG ↔ BG</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+              <div>
+                <select id="fgPairSelect" aria-label="Foreground Swatch" style="width:100%; font-size:10px; padding:4px 6px; margin-bottom:4px;"></select>
+                <div class="t-meta" id="fgPairLabel">FG L*</div>
+                <input type="range" id="fgLightnessSlider" min="0" max="100" value="10" aria-label="Foreground Lightness" />
+              </div>
+              <div>
+                <select id="bgPairSelect" aria-label="Background Swatch" style="width:100%; font-size:10px; padding:4px 6px; margin-bottom:4px;"></select>
+                <div class="t-meta" id="bgPairLabel">BG L*</div>
+                <input type="range" id="bgLightnessSlider" min="0" max="100" value="95" aria-label="Background Lightness" />
+              </div>
+            </div>
+            <div id="typeSpecimenBox" style="padding: 20px; min-height: 150px; border: 1px solid var(--color-ink); display: flex; flex-direction: column; justify-content: space-between;">
+              <div class="t-meta" id="typeSpecimenScore" style="color: inherit; opacity: 0.85; margin-bottom: 6px;">APCA Lc 0 · WCAG 1.0:1</div>
+              <div style="font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; margin-bottom: 6px;">Swiss Grid Specimen (18pt+)</div>
+              <div style="font-size: 14px; line-height: 1.4; margin-bottom: 10px;">The five boxing wizards jump quickly. (14px normal text)</div>
+              <div id="typeSpecimenUiRow" style="display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid currentColor;">
+                <span style="border: 1.5px solid currentColor; padding: 3px 8px; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;">★ UI / Graphic 1.4.11</span>
+              </div>
+            </div>
+            <div id="webaimCards" style="display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Musical Color Hue Harmony (MIT Leonardo MCHH) + Designer Ratios -->
+    <section class="grid-12 section-block hairline-top">
+      <div class="col-6">
+        <div class="accent-bar-full bg-cobalt"></div>
+        <div class="t-label" style="margin-bottom: 4px;">04 / INTERACTIVE COLOUR WHEEL · COLOUR THEORY &amp; PROMINENT RATIOS</div>
+        <h2 class="t-heading" style="margin-bottom: 10px;">Full-Spectrum LCH Wheel &amp; Harmonies</h2>
+
+        <div class="fog-panel" style="display: grid; grid-template-columns: 205px 1fr; gap: 18px; align-items: start;">
+          <div>
+            <div id="mchhWheelWrap" style="position: relative; width: 196px; height: 196px; margin: 0 auto; touch-action: none;"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px;">
+              <button class="btn btn-sm active" id="btnLinkWheel" title="Link or unlink harmony handles">Linked</button>
+              <span class="t-meta" id="wheelLumLabel">L* 50</span>
+            </div>
+            <input type="range" id="wheelGlobalLum" min="15" max="85" value="50" aria-label="Global Wheel Lightness" style="margin-top: 4px;" />
+            <div class="t-label" style="margin-top: 8px; margin-bottom: 4px;">PROMINENT COLORS</div>
+            <div class="ratio-bar" id="wheelProminentBar" style="height: 22px;"></div>
+          </div>
+          <div>
+            <div class="t-label" style="margin-bottom: 6px;">COLOUR THEORY HARMONY RULE</div>
+            <select id="musicalModeSelect" style="width: 100%; margin-bottom: 8px;" aria-label="Colour Harmony Mode">
+              <optgroup label="Classic Colour Theory &amp; Adobe Harmonies">
+                <option value="triad" selected>Triadic (0° · 120° · 240°)</option>
+                <option value="complementary">Complementary (0° · 180°)</option>
+                <option value="split_comp">Split-Complementary (0° · 150° · 210°)</option>
+                <option value="analogous">Analogous (0° · ±30°)</option>
+                <option value="tetrad">Tetradic / Double Comp (0° · 60° · 180° · 240°)</option>
+                <option value="square">Square (0° · 90° · 180° · 270°)</option>
+                <option value="monochromatic">Monochromatic (Tonal L*)</option>
+              </optgroup>
+              <optgroup label="Musical Hue Intervals (Optional)">
+                <option value="major_triad">Ionian Major Triad (1 · M3 · P5)</option>
+                <option value="minor_triad">Aeolian Minor Triad (1 · m3 · P5)</option>
+                <option value="dorian">Dorian Tetrad (1 · m3 · P5 · M6)</option>
+                <option value="lydian">Lydian Luminous (1 · M3 · #4 · P5)</option>
+                <option value="phrygian">Phrygian Tension (1 · m2 · P5)</option>
+                <option value="dom7">Dominant 7th (1 · M3 · P5 · m7)</option>
+                <option value="sus4">Suspended 4th (1 · P4 · P5)</option>
+              </optgroup>
+            </select>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-bottom: 10px;">
+              <select id="moodSelect" aria-label="Color Mood">
+                <option value="none">Mood: Custom</option>
+                <option value="colorful">Mood: Colorful</option>
+                <option value="bright">Mood: Bright</option>
+                <option value="muted">Mood: Muted</option>
+                <option value="deep">Mood: Deep</option>
+                <option value="dark">Mood: Dark</option>
+              </select>
+              <button class="btn btn-sm" id="btnApplyMood">Apply Mood</button>
+            </div>
+            <div class="toolbar-row" style="margin-bottom: 10px;">
+              <button class="btn btn-primary btn-sm" id="btnApplyMusical">Apply Harmony</button>
+              <button class="btn btn-sm" id="btnAuditionChord">Audition</button>
+            </div>
+            <div id="mchhReadout" class="t-caption" style="color: var(--color-ink);">Drag any swatch dot on the spectrum wheel to adjust Hue &amp; Chroma.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="accent-bar-full bg-emerald"></div>
+        <div class="t-label" style="margin-bottom: 4px;">05 / DESIGNER PROPORTION RATIOS</div>
+        <h2 class="t-heading" style="margin-bottom: 10px;">Visual Weight &amp; Area Allocation</h2>
+
+        <div class="toolbar-row" style="margin-bottom: 14px;" id="ratioPresetGroup">
+          <button class="btn btn-sm active" data-ratio="swiss">Vignelli / Swiss 75–15–10</button>
+          <button class="btn btn-sm" data-ratio="rams">Dieter Rams 80–15–5</button>
+          <button class="btn btn-sm" data-ratio="ui">Material UI 70–20–10</button>
+          <button class="btn btn-sm" data-ratio="classic">Classic 60–30–10</button>
+          <button class="btn btn-sm" data-ratio="golden">Golden φ 61.8–23.6–14.6</button>
+          <button class="btn btn-sm" data-ratio="bauhaus">Bauhaus 50–30–20</button>
+          <button class="btn btn-sm" data-ratio="itten">Itten Luminance</button>
+          <button class="btn btn-sm" data-ratio="equal">Equal</button>
+        </div>
+
+        <div class="ratio-bar" id="ratioBar"></div>
+        <div id="ratioSliders" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+
+
+
+    <footer class="hairline-top section-block" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+      <span class="t-meta">CHROMARATIO STUDIO // CIE L*a*b*, MUSICAL HUE HARMONY &amp; INK REFERENCE ENGINE</span>
+      <span class="t-meta">STANDARDS: ISO 12647-2 · W3C WCAG 2.1 (2025-05-06) · APCA W3 · ISO 9241-303</span>
+    </footer>
+  </div>
+
+  <div class="report-modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-label="Client Presentation Report">
+    <div class="report-modal-shell">
+      <div class="report-modal-bar" style="position:sticky; top:0; z-index:10;">
+        <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:220px;">
+          <span class="t-label">PROJECT TITLE</span>
+          <input type="text" id="reportProjectTitle" value="Brand Colour Architecture &amp; Readability Specification" style="flex:1; max-width:380px;" aria-label="Report Project Title" />
+        </div>
+        <div class="toolbar-row">
+          <button class="btn btn-sm btn-primary" id="btnReportPdf">Download A4 PDF</button>
+          <button class="btn btn-sm" id="btnReportPrint">Print</button>
+          <button class="btn btn-sm btn-accent" id="btnReportPng">Download A4 PNG</button>
+          <button class="btn btn-sm" id="btnReportSvg">Download A4 SVG</button>
+          <button class="btn btn-sm" id="btnReportHtml">Download HTML</button>
+          <button class="btn btn-sm" id="btnCloseReport" style="background:#FF3A1D; border-color:#FF3A1D; color:#FFFFFF; font-weight:700;">✕ Close</button>
+        </div>
+      </div>
+      <div class="a4-landscape-sheet" id="a4ReportSheet"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    const CMYK_PROFILES = {
+      coated: { name: 'ISO 12647-2 Coated (FOGRA39)', tic: 300, dotGain: 0.12, paper: [252, 252, 250], gcrStrength: 0.72 },
+      uncoated: { name: 'PSO Uncoated (FOGRA47)', tic: 260, dotGain: 0.20, paper: [248, 244, 234], gcrStrength: 0.78 },
+      digital: { name: 'Digital / Indigo High-Gamut', tic: 280, dotGain: 0.09, paper: [254, 254, 253], gcrStrength: 0.65 },
+      newsprint: { name: 'Matte / Newsprint', tic: 240, dotGain: 0.26, paper: [238, 234, 224], gcrStrength: 0.85 }
+    };
+
+    const RATIO_PRESETS = {
+      swiss:   [75, 15, 10],
+      rams:    [80, 15, 5],
+      classic: [60, 30, 10],
+      golden:  [61.8, 23.6, 14.6],
+      ui:      [70, 20, 10],
+      bauhaus: [50, 30, 20],
+      itten:   'itten',
+      equal:   null
+    };
+
+    const ROLE_SETS = {
+      ui: ['Background', 'Surface', 'Text Primary', 'Text Muted', 'Primary Brand', 'Secondary', 'Accent', 'Border / Hairline'],
+      pub: ['Paper / Stock', 'Tint / Panel', 'Body Ink', 'Folio / Caption', 'Masthead / Display', 'Spot / Plate', 'Rule / Accent', 'Bleed / Spread']
+    };
+    function getActiveRoles() {
+      return ROLE_SETS[state.roleSet] || ROLE_SETS.ui;
+    }
+
+    // Curated Trending Palettes (Coolors-inspired)
+    const TRENDING_PALETTES = [
+      { name: 'Swiss Modernist', colors: ['#0D0D0F', '#EFEFEA', '#FF3A1D', '#1D3BFF'] },
+      { name: 'Cobalt & Citrine', colors: ['#141619', '#F4F4F0', '#1F38DD', '#FFC400'] },
+      { name: 'Nordic Print', colors: ['#1F2421', '#DCE1DE', '#216869', '#49A078'] },
+      { name: 'Warm Terracotta', colors: ['#2B2118', '#F7F3E3', '#AF4319', '#D4A373'] },
+      { name: 'Bauhaus Primary', colors: ['#111111', '#F5F2EB', '#D62828', '#003049'] },
+      { name: 'Botanical Ink', colors: ['#1B2A1E', '#EFF2EC', '#00A86B', '#C9B458'] }
+    ];
+
+    // Standardized Ink Reference Library (Pantone Color Finder inspired)
+    const INK_REFERENCES = [
+      { code: 'PMS Black 6 C',   name: 'Deep Process Ink', hex: '#101820' },
+      { code: 'PMS Cool Gray 1 C', name: 'Warm Fog Paper', hex: '#D9D9D6' },
+      { code: 'PMS 485 C',       name: 'Swiss Vermilion',  hex: '#DA291C' },
+      { code: 'PMS 2728 C',      name: 'Royal Cobalt',     hex: '#1F38DD' },
+      { code: 'PMS 072 C',       name: 'Reflex Blue',      hex: '#10069F' },
+      { code: 'PMS 109 C',       name: 'Signal Citrine',   hex: '#FFD100' },
+      { code: 'PMS 340 C',       name: 'Studio Emerald',   hex: '#009A44' },
+      { code: 'PMS 1795 C',      name: 'Flame Red',        hex: '#D22630' },
+      { code: 'PMS 2995 C',      name: 'Process Cyan',     hex: '#00A9E0' },
+      { code: 'PMS 2597 C',      name: 'Deep Violet',      hex: '#5C068C' },
+      { code: 'PMS 7548 C',      name: 'Warm Amber',       hex: '#FFC600' },
+      { code: 'PMS 7527 C',      name: 'Archival Stone',   hex: '#D6D2C4' }
+    ];
+
+    // Musical Color Hue Harmony (MCHH — Cianci, Leonardo 58(2), 2025)
+    // Semitone offsets mapped around the 360-degree LCH Hue Wheel + Just Intonation ratios
+    const MUSICAL_MODES = {
+      analogous:     { label: 'Analogous',           angles: [0, 30, 330],      ratios: [1, 9/8, 15/8] },
+      monochromatic: { label: 'Monochromatic',       angles: [0, 0, 0],         ratios: [1, 1, 1], mono: true },
+      triad:         { label: 'Triadic',             angles: [0, 120, 240],     ratios: [1, 5/4, 3/2] },
+      complementary: { label: 'Complementary',       angles: [0, 180],          ratios: [1, 3/2] },
+      split_comp:    { label: 'Split-Complementary', angles: [0, 150, 210],     ratios: [1, 4/3, 3/2] },
+      tetrad:        { label: 'Tetradic',            angles: [0, 60, 180, 240], ratios: [1, 9/8, 3/2, 5/3] },
+      square:        { label: 'Square',              angles: [0, 90, 180, 270], ratios: [1, 6/5, 3/2, 9/5] },
+      major_triad:   { label: 'Ionian Major Triad',  semitones: [0, 4, 7],      ratios: [1, 5/4, 3/2] },
+      minor_triad:   { label: 'Aeolian Minor Triad', semitones: [0, 3, 7],      ratios: [1, 6/5, 3/2] },
+      dorian:        { label: 'Dorian Tetrad',       semitones: [0, 3, 7, 9],   ratios: [1, 6/5, 3/2, 5/3] },
+      lydian:        { label: 'Lydian Luminous',     semitones: [0, 4, 6, 7],   ratios: [1, 5/4, 45/32, 3/2] },
+      phrygian:      { label: 'Phrygian Tension',    semitones: [0, 1, 7],      ratios: [1, 16/15, 3/2] },
+      dom7:          { label: 'Dominant 7th',        semitones: [0, 4, 7, 10],  ratios: [1, 5/4, 3/2, 9/5] },
+      sus4:          { label: 'Suspended 4th',       semitones: [0, 5, 7],      ratios: [1, 4/3, 3/2] }
+    };
+
+    const undoStack = [];
+    const redoStack = [];
+    function syncHistoryButtons() {
+      const noUndo = undoStack.length === 0;
+      const noRedo = redoStack.length === 0;
+      ['btnUndo', 'btnDockUndo'].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = noUndo; });
+      ['btnRedo', 'btnDockRedo'].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = noRedo; });
+    }
+    function pushHistory() {
+      const snap = JSON.stringify(state.swatches);
+      if (undoStack.length && undoStack[undoStack.length - 1] === snap) return;
+      undoStack.push(snap);
+      if (undoStack.length > 40) undoStack.shift();
+      redoStack.length = 0;
+      syncHistoryButtons();
+    }
+    function performUndo() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(state.swatches));
+      state.swatches = JSON.parse(undoStack.pop());
+      if (!state.swatches.find((x) => x.id === state.selectedId) && state.swatches[0]) {
+        state.selectedId = state.swatches[0].id;
+      }
+      syncHistoryButtons();
+      showToast('Undid last change');
+      renderAll();
+    }
+    function performRedo() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(state.swatches));
+      state.swatches = JSON.parse(redoStack.pop());
+      if (!state.swatches.find((x) => x.id === state.selectedId) && state.swatches[0]) {
+        state.selectedId = state.swatches[0].id;
+      }
+      syncHistoryButtons();
+      showToast('Redid change');
+      renderAll();
+    }
+
+    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return [13, 13, 15];
+      return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)];
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0').toUpperCase();
+      return '#' + toHex(r) + toHex(g) + toHex(b);
+    }
+
+    function srgbToLinear(c) {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+
+    function linearToSrgb(v) {
+      const c = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(Math.max(0, v), 1 / 2.4) - 0.055;
+      return clamp(Math.round(c * 255), 0, 255);
+    }
+
+    function rgbToXyz(r, g, b) {
+      const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
+      return [
+        lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375,
+        lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750,
+        lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041
+      ];
+    }
+
+    function xyzToLinearRgb(x, y, z) {
+      return [
+        x *  3.2404542 + y * -1.5371385 + z * -0.4985314,
+        x * -0.9692660 + y *  1.8760108 + z *  0.0415560,
+        x *  0.0556434 + y * -0.2040259 + z *  1.0572252
+      ];
+    }
+
+    function xyzToLab(x, y, z) {
+      const ref = [0.95047, 1.00000, 1.08883];
+      const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const fx = f(x / ref[0]), fy = f(y / ref[1]), fz = f(z / ref[2]);
+      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    }
+
+    function labToXyz(L, a, b) {
+      const ref = [0.95047, 1.00000, 1.08883];
+      const fy = (L + 16) / 116, fx = a / 500 + fy, fz = fy - b / 200;
+      const inv = (t) => (t * t * t > 0.008856 ? t * t * t : (t - 16 / 116) / 7.787);
+      return [ref[0] * inv(fx), ref[1] * inv(fy), ref[2] * inv(fz)];
+    }
+
+    function rgbToLab(r, g, b) {
+      const [x, y, z] = rgbToXyz(r, g, b);
+      return xyzToLab(x, y, z);
+    }
+
+    function labToRgb(L, a, b) {
+      const [x, y, z] = labToXyz(L, a, b);
+      const [lr, lg, lb] = xyzToLinearRgb(x, y, z);
+      const inGamut = lr >= -0.001 && lr <= 1.001 && lg >= -0.001 && lg <= 1.001 && lb >= -0.001 && lb <= 1.001;
+      return { rgb: [linearToSrgb(lr), linearToSrgb(lg), linearToSrgb(lb)], inSrgbGamut: inGamut };
+    }
+
+    function labToLch(L, a, b) {
+      const C = Math.sqrt(a * a + b * b);
+      let h = (Math.atan2(b, a) * 180) / Math.PI;
+      if (h < 0) h += 360;
+      return [L, C, h];
+    }
+
+    function lchToLab(L, C, h) {
+      const rad = (h * Math.PI) / 180;
+      return [L, C * Math.cos(rad), C * Math.sin(rad)];
+    }
+
+    function lchToSrgbClamped(L, C, h) {
+      let lo = 0, hi = C, best = labToRgb(...lchToLab(L, 0, h)).rgb;
+      const direct = labToRgb(...lchToLab(L, C, h));
+      if (direct.inSrgbGamut) return direct.rgb;
+      for (let i = 0; i < 16; i++) {
+        const mid = (lo + hi) / 2;
+        const test = labToRgb(...lchToLab(L, mid, h));
+        if (test.inSrgbGamut) { best = test.rgb; lo = mid; } else { hi = mid; }
+      }
+      return best;
+    }
+
+    function deltaE2000(lab1, lab2) {
+      const [L1, a1, b1] = lab1, [L2, a2, b2] = lab2;
+      const avgL = (L1 + L2) / 2;
+      const C1 = Math.sqrt(a1 * a1 + b1 * b1), C2 = Math.sqrt(a2 * a2 + b2 * b2);
+      const avgC = (C1 + C2) / 2;
+      const G = 0.5 * (1 - Math.sqrt(Math.pow(avgC, 7) / (Math.pow(avgC, 7) + Math.pow(25, 7))));
+      const a1p = a1 * (1 + G), a2p = a2 * (1 + G);
+      const C1p = Math.sqrt(a1p * a1p + b1 * b1), C2p = Math.sqrt(a2p * a2p + b2 * b2);
+      const avgCp = (C1p + C2p) / 2;
+      const h1p = (Math.atan2(b1, a1p) * 180 / Math.PI + 360) % 360;
+      const h2p = (Math.atan2(b2, a2p) * 180 / Math.PI + 360) % 360;
+      let dhp = h2p - h1p;
+      if (Math.abs(dhp) > 180) dhp += dhp > 0 ? -360 : 360;
+      const dLp = L2 - L1, dCp = C2p - C1p;
+      const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp * Math.PI) / 360);
+      let avgHp = (h1p + h2p) / 2;
+      if (Math.abs(h1p - h2p) > 180) avgHp += avgHp < 180 ? 180 : -180;
+      const T = 1 - 0.17 * Math.cos(((avgHp - 30) * Math.PI) / 180) +
+                0.24 * Math.cos(((2 * avgHp) * Math.PI) / 180) +
+                0.32 * Math.cos(((3 * avgHp + 6) * Math.PI) / 180) -
+                0.20 * Math.cos(((4 * avgHp - 63) * Math.PI) / 180);
+      const dRo = 30 * Math.exp(-Math.pow((avgHp - 275) / 25, 2));
+      const RC = 2 * Math.sqrt(Math.pow(avgCp, 7) / (Math.pow(avgCp, 7) + Math.pow(25, 7)));
+      const SL = 1 + (0.015 * Math.pow(avgL - 50, 2)) / Math.sqrt(20 + Math.pow(avgL - 50, 2));
+      const SC = 1 + 0.045 * avgCp, SH = 1 + 0.015 * avgCp * T;
+      const RT = -Math.sin((2 * dRo * Math.PI) / 180) * RC;
+      return Math.sqrt(Math.pow(dLp / SL, 2) + Math.pow(dCp / SC, 2) + Math.pow(dHp / SH, 2) + RT * (dCp / SC) * (dHp / SH));
+    }
+
+    function findClosestInkRef(rgb) {
+      const targetLab = rgbToLab(...rgb);
+      let best = INK_REFERENCES[0], bestDe = Infinity;
+      INK_REFERENCES.forEach((ref) => {
+        const dE = deltaE2000(targetLab, rgbToLab(...hexToRgb(ref.hex)));
+        if (dE < bestDe) { bestDe = dE; best = ref; }
+      });
+      return { ref: best, deltaE: bestDe };
+    }
+
+    function rgbToCmyk(r, g, b, profileKey) {
+      const prof = CMYK_PROFILES[profileKey] || CMYK_PROFILES.coated;
+      const rn = clamp(r / 255, 0, 1), gn = clamp(g / 255, 0, 1), bn = clamp(b / 255, 0, 1);
+      let c = 1 - rn, m = 1 - gn, y = 1 - bn;
+      const minCmy = Math.min(c, m, y);
+      const kRaw = minCmy <= 0 ? 0 : Math.pow(minCmy, 1.15) * prof.gcrStrength + minCmy * (1 - prof.gcrStrength) * 0.4;
+      const k = clamp(kRaw, 0, 1);
+      if (k < 0.999) {
+        c = clamp((c - k * 0.85) / (1 - k * 0.85), 0, 1);
+        m = clamp((m - k * 0.85) / (1 - k * 0.85), 0, 1);
+        y = clamp((y - k * 0.85) / (1 - k * 0.85), 0, 1);
+      } else { c = 0; m = 0; y = 0; }
+      let cPct = c * 100, mPct = m * 100, yPct = y * 100, kPct = k * 100;
+      const sum = cPct + mPct + yPct + kPct;
+      if (sum > prof.tic && sum > 0) {
+        const excess = sum - prof.tic, cmySum = cPct + mPct + yPct;
+        if (cmySum > 0) {
+          const factor = Math.max(0, (cmySum - excess) / cmySum);
+          cPct *= factor; mPct *= factor; yPct *= factor;
+        }
+      }
+      return [Math.round(clamp(cPct, 0, 100)), Math.round(clamp(mPct, 0, 100)), Math.round(clamp(yPct, 0, 100)), Math.round(clamp(kPct, 0, 100))];
+    }
+
+    function cmykToSoftProofRgb(c, m, y, k, profileKey) {
+      const prof = CMYK_PROFILES[profileKey] || CMYK_PROFILES.coated;
+      const gain = (v) => { const t = clamp(v / 100, 0, 1); return clamp(t + prof.dotGain * t * (1 - t) * 2.2, 0, 1); };
+      const cg = gain(c), mg = gain(m), yg = gain(y), kg = gain(k);
+      const [pr, pg, pb] = prof.paper;
+      const rInk = (1 - cg * 0.92 - mg * 0.08 - yg * 0.02) * (1 - kg * 0.94);
+      const gInk = (1 - mg * 0.88 - cg * 0.14 - yg * 0.06) * (1 - kg * 0.94);
+      const bInk = (1 - yg * 0.90 - mg * 0.16 - cg * 0.04) * (1 - kg * 0.94);
+      return [clamp(Math.round(pr * Math.max(0, rInk)), 0, 255), clamp(Math.round(pg * Math.max(0, gInk)), 0, 255), clamp(Math.round(pb * Math.max(0, bInk)), 0, 255)];
+    }
+
+    function cmykToNaiveRgb(c, m, y, k) {
+      const cn = c / 100, mn = m / 100, yn = y / 100, kn = k / 100;
+      return [Math.round(255 * (1 - cn) * (1 - kn)), Math.round(255 * (1 - mn) * (1 - kn)), Math.round(255 * (1 - yn) * (1 - kn))];
+    }
+
+    function wcagLuminance(rgb) {
+      const [r, g, b] = rgb.map(srgbToLinear);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function wcagContrast(fgRgb, bgRgb) {
+      const l1 = wcagLuminance(fgRgb), l2 = wcagLuminance(bgRgb);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function apcaLuminance(rgb) {
+      const [r, g, b] = rgb.map((c) => Math.pow(clamp(c / 255, 0, 1), 2.4));
+      let y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
+      if (y < 0.022) y += Math.pow(0.022 - y, 1.414);
+      return y;
+    }
+
+    function apcaContrast(fgRgb, bgRgb) {
+      const yTxt = apcaLuminance(fgRgb), yBg = apcaLuminance(bgRgb);
+      if (Math.abs(yBg - yTxt) < 0.0005) return 0;
+      if (yBg > yTxt) {
+        const sapc = (Math.pow(yBg, 0.56) - Math.pow(yTxt, 0.57)) * 1.14;
+        return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+      } else {
+        const sapc = (Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.62)) * 1.14;
+        return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
+      }
+    }
+
+    const CVD_MATRICES = {
+      normal: null,
+      protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+      deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+      tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+    };
+
+    function simulateCvd(rgb, cvdMode) {
+      const m = CVD_MATRICES[cvdMode];
+      if (!m) return rgb;
+      const lr = srgbToLinear(rgb[0]), lg = srgbToLinear(rgb[1]), lb = srgbToLinear(rgb[2]);
+      return [
+        linearToSrgb(m[0][0] * lr + m[0][1] * lg + m[0][2] * lb),
+        linearToSrgb(m[1][0] * lr + m[1][1] * lg + m[1][2] * lb),
+        linearToSrgb(m[2][0] * lr + m[2][1] * lg + m[2][2] * lb)
+      ];
+    }
+
+    let state = {
+      swatches: [
+        { id: 1, code: 'STEPH-01', name: 'SLV Ink',       rgb: [13, 13, 15],    role: 'Text Primary',  ratio: 15, locked: false },
+        { id: 2, code: 'STEPH-02', name: 'SLV Fog',       rgb: [239, 239, 234], role: 'Background',    ratio: 75, locked: false },
+        { id: 3, code: 'STEPH-03', name: 'SLV Vermilion', rgb: [255, 58, 29],   role: 'Accent',        ratio: 10, locked: false },
+        { id: 4, code: 'STEPH-04', name: 'Royal Cobalt',  rgb: [31, 56, 221],   role: 'Primary Brand', ratio: 0,  locked: false }
+      ],
+      selectedId: 4,
+      inspectorMode: 'lab',
+      cmykProfile: 'coated',
+      cvdMode: 'normal',
+      splitPreview: true,
+      ratioPreset: 'swiss',
+      musicalMode: 'triad',
+      wheelLinked: true,
+      auditFilter: 'all',
+      auditView: 'grid',
+      roleSet: 'ui',
+      contextMode: 'both',
+      previewBgId: 'auto',
+      previewSlots: { bg: 'auto', surf: 'auto', txt: 'auto', muted: 'auto', acc: 'auto', plate: 'auto' },
+      contextPermutation: null,
+      autoShuffleTimer: null,
+      selectedPair: { fgId: 1, bgId: 2 },
+      snapshotBeforeOptimise: null,
+      showingBefore: false,
+      lastOptimiseDeltas: {}
+    };
+
+    let nextId = 5;
+
+    function getSelectedSwatch() {
+      return state.swatches.find((s) => s.id === state.selectedId) || state.swatches[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Copied ${label}: ${text}`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(`Copied ${label}: ${text}`);
+    }
+
+    function renderFloatingDock() {
+      const wrap = document.getElementById('floatingDockChips');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      state.swatches.forEach((sw) => {
+        const hex = rgbToHex(...simulateCvd(sw.rgb, state.cvdMode));
+        const chip = document.createElement('button');
+        chip.className = `dock-chip ${sw.id === state.selectedId ? 'active' : ''}`;
+        chip.type = 'button';
+        chip.innerHTML = `<span class="dock-dot" style="background:${hex};"></span><span>${sw.name}</span><span style="color:var(--color-mid-grey);">${hex}</span>`;
+        chip.addEventListener('click', () => {
+          state.selectedId = sw.id;
+          renderAll();
+        });
+        wrap.appendChild(chip);
+      });
+      const sel = getSelectedSwatch();
+      const lbl = document.getElementById('dockActiveLabel');
+      if (sel && lbl) lbl.textContent = `${sel.role.toUpperCase()} · ${sel.ratio.toFixed(0)}%`;
+    }
+
+    function renderAll() {
+      const prof = CMYK_PROFILES[state.cmykProfile];
+      document.getElementById('headerFolio').textContent =
+        `${state.swatches.length} SWATCHES · ${prof.name.toUpperCase()} · CVD: ${state.cvdMode.toUpperCase()}`;
+      renderFloatingDock();
+      renderTrendingStrip();
+      renderSwatchGrid();
+      renderInspector();
+      renderMusicalWheel();
+      renderRatios();
+      renderLiveContextStage();
+      renderContrastMatrix();
+      renderTypeSpecimen();
+    }
+
+    function renderTrendingStrip() {
+      const strip = document.getElementById('trendingStrip');
+      strip.innerHTML = '';
+      TRENDING_PALETTES.forEach((pal) => {
+        const card = document.createElement('div');
+        card.className = 'trending-card';
+        card.innerHTML = `
+          <div class="trending-bars">
+            ${pal.colors.map((c) => `<div style="background:${c};"></div>`).join('')}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="t-label">${pal.name}</span>
+            <span class="t-meta">LOAD</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          pushHistory();
+          pal.colors.forEach((hex, idx) => {
+            if (state.swatches[idx] && !state.swatches[idx].locked) {
+              state.swatches[idx].rgb = hexToRgb(hex);
+            }
+          });
+          showToast(`Loaded ${pal.name}`);
+          renderAll();
+        });
+        strip.appendChild(card);
+      });
+    }
+
+    function moveSwatch(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.swatches.length) return;
+      const arr = state.swatches;
+      const tmp = arr[index];
+      arr[index] = arr[target];
+      arr[target] = tmp;
+      renderAll();
+    }
+
+    let dragSwatchIndex = null;
+
+    function renderSwatchGrid() {
+      const grid = document.getElementById('swatchGrid');
+      grid.innerHTML = '';
+      state.swatches.forEach((sw, idx) => {
+        const displayRgb = simulateCvd(sw.rgb, state.cvdMode);
+        const hex = rgbToHex(...sw.rgb);
+        const displayHex = rgbToHex(...displayRgb);
+        const cmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+        const softProofRgb = simulateCvd(cmykToSoftProofRgb(...cmyk, state.cmykProfile), state.cvdMode);
+        const softHex = rgbToHex(...softProofRgb);
+        const lab = rgbToLab(...sw.rgb);
+        const printLab = rgbToLab(...cmykToSoftProofRgb(...cmyk, state.cmykProfile));
+        const dEPrint = deltaE2000(lab, printLab);
+        const outOfGamut = dEPrint > 4.5;
+
+        const card = document.createElement('div');
+        card.className = `swatch-card ${sw.id === state.selectedId ? 'selected' : ''}`;
+        card.setAttribute('draggable', 'true');
+        card.addEventListener('click', () => { state.selectedId = sw.id; renderAll(); });
+
+        card.addEventListener('dragstart', (e) => {
+          dragSwatchIndex = idx;
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          card.style.outline = '2px dashed #1D3BFF';
+        });
+        card.addEventListener('dragleave', () => {
+          card.style.outline = '';
+        });
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.style.outline = '';
+          if (dragSwatchIndex !== null && dragSwatchIndex !== idx) {
+            const [moved] = state.swatches.splice(dragSwatchIndex, 1);
+            state.swatches.splice(idx, 0, moved);
+            dragSwatchIndex = null;
+            renderAll();
+          }
+        });
+
+        const chipHtml = state.splitPreview
+          ? `<div class="swatch-chip-split"><div style="background:${displayHex};"></div><div style="background:${softHex};"></div></div>`
+          : `<div class="swatch-chip-split" style="grid-template-columns:1fr;"><div style="background:${displayHex};"></div></div>`;
+
+        const deltaInfo = state.lastOptimiseDeltas[sw.id];
+        const deltaBadge = deltaInfo !== undefined
+          ? `<span class="chip-badge" style="background:var(--color-cobalt);">ΔE ${deltaInfo.toFixed(1)}</span>`
+          : '';
+
+        const roleOpts = getActiveRoles().map((r) => `<option value="${r}" ${sw.role === r ? 'selected' : ''}>${r}</option>`).join('');
+
+        card.innerHTML = `
+          <div class="swatch-chip">
+            ${chipHtml}
+            <div style="display:flex; gap:4px; z-index:2;">
+              <span class="chip-badge">${sw.ratio.toFixed(0)}%</span>
+              ${sw.locked ? '<span class="chip-badge">LOCKED</span>' : ''}
+              ${deltaBadge}
+            </div>
+            ${outOfGamut ? `<span class="chip-badge chip-badge-warn" title="Print shift ΔE ${dEPrint.toFixed(1)}">GAMUT ΔE ${dEPrint.toFixed(1)}</span>` : ''}
+          </div>
+          <div class="swatch-body" style="padding:12px 12px 10px; gap:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:4px;">
+              <div>
+                <div class="pantone-mark" style="text-transform:none; font-size:18px; line-height:1.1;">${sw.name}</div>
+                <div class="pantone-code-line" style="margin-top:3px;">${sw.code} · ${hex}</div>
+              </div>
+              <div style="display:flex; gap:3px;">
+                <button class="btn btn-sm" data-move-left="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Left" style="padding:2px 5px;">←</button>
+                <button class="btn btn-sm" data-move-right="${idx}" ${idx === state.swatches.length - 1 ? 'disabled' : ''} title="Move Right" style="padding:2px 5px;">→</button>
+              </div>
+            </div>
+            <div style="margin-bottom:4px;">
+              <select data-role-select="${sw.id}" aria-label="Semantic Role" style="width:100%; font-size:9.5px; padding:3px 6px;">${roleOpts}</select>
+            </div>
+            <div class="spec-row" data-copy="${sw.rgb.join(', ')}" data-label="RGB"><span>RGB</span><span>${sw.rgb.join(' · ')}</span></div>
+            <div class="spec-row" data-copy="${cmyk.join('%, ')}%" data-label="CMYK"><span>CMYK</span><span>${cmyk.join(' · ')}</span></div>
+            <div class="spec-row" data-copy="${lab.map((v) => v.toFixed(1)).join(', ')}" data-label="LAB"><span>L*a*b*</span><span>${lab.map((v) => Math.round(v)).join(' · ')}</span></div>
+          </div>
+        `;
+
+        card.querySelector('[data-move-left]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          moveSwatch(idx, -1);
+        });
+        card.querySelector('[data-move-right]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          moveSwatch(idx, 1);
+        });
+
+        const roleSel = card.querySelector('[data-role-select]');
+        roleSel.addEventListener('click', (e) => e.stopPropagation());
+        roleSel.addEventListener('change', (e) => {
+          pushHistory();
+          sw.role = e.target.value;
+          if (['Text Primary', 'Text Muted', 'Body Ink', 'Folio / Caption'].includes(sw.role)) state.selectedPair.fgId = sw.id;
+          if (['Background', 'Surface', 'Paper / Stock', 'Tint / Panel'].includes(sw.role)) state.selectedPair.bgId = sw.id;
+          renderAll();
+        });
+
+        card.querySelectorAll('.spec-row').forEach((row) => {
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyText(row.dataset.copy, row.dataset.label);
+          });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderInspector() {
+      const sw = getSelectedSwatch();
+      if (!sw) return;
+      const hex = rgbToHex(...sw.rgb);
+      document.getElementById('inspCode').textContent = `${sw.code} · ${sw.role.toUpperCase()}`;
+      document.getElementById('inspNameInput').value = sw.name;
+      document.getElementById('inspHexInput').value = hex;
+      document.getElementById('inspPreviewBox').style.backgroundColor = hex;
+      document.getElementById('btnToggleLock').textContent = sw.locked ? 'Unlock' : 'Lock';
+      document.getElementById('btnToggleLock').classList.toggle('active', sw.locked);
+      document.getElementById('btnDeleteSwatch').disabled = state.swatches.length <= 2;
+
+      document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.inspectorMode));
+
+      const container = document.getElementById('sliderContainer');
+      container.innerHTML = '';
+
+      if (state.inspectorMode === 'rgb') {
+        [{ label: 'R', min: 0, max: 255, val: sw.rgb[0], idx: 0 },
+         { label: 'G', min: 0, max: 255, val: sw.rgb[1], idx: 1 },
+         { label: 'B', min: 0, max: 255, val: sw.rgb[2], idx: 2 }].forEach((ch) => {
+          addSliderRow(container, ch.label, ch.min, ch.max, ch.val, (newVal) => {
+            sw.rgb[ch.idx] = clamp(Math.round(newVal), 0, 255);
+            renderAll();
+          });
+        });
+      } else if (state.inspectorMode === 'cmyk') {
+        const cmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+        [{ label: 'C %', min: 0, max: 100, val: cmyk[0], idx: 0 },
+         { label: 'M %', min: 0, max: 100, val: cmyk[1], idx: 1 },
+         { label: 'Y %', min: 0, max: 100, val: cmyk[2], idx: 2 },
+         { label: 'K %', min: 0, max: 100, val: cmyk[3], idx: 3 }].forEach((ch) => {
+          addSliderRow(container, ch.label, ch.min, ch.max, ch.val, (newVal) => {
+            const nextCmyk = [...cmyk];
+            nextCmyk[ch.idx] = clamp(Math.round(newVal), 0, 100);
+            sw.rgb = cmykToNaiveRgb(...nextCmyk);
+            renderAll();
+          });
+        });
+      } else {
+        const lab = rgbToLab(...sw.rgb);
+        [{ label: 'L*', min: 0, max: 100, val: Math.round(lab[0]), idx: 0 },
+         { label: 'a*', min: -128, max: 127, val: Math.round(lab[1]), idx: 1 },
+         { label: 'b*', min: -128, max: 127, val: Math.round(lab[2]), idx: 2 }].forEach((ch) => {
+          addSliderRow(container, ch.label, ch.min, ch.max, ch.val, (newVal) => {
+            const nextLab = [...lab];
+            nextLab[ch.idx] = Number(newVal);
+            const [, C, h] = labToLch(...nextLab);
+            sw.rgb = lchToSrgbClamped(clamp(nextLab[0], 0, 100), C, h);
+            renderAll();
+          });
+        });
+      }
+
+      // Pantone-style Closest Ink Match
+      const inkMatch = findClosestInkRef(sw.rgb);
+      document.getElementById('pmsMatchReport').innerHTML =
+        `<span style="display:inline-block; width:10px; height:10px; background:${inkMatch.ref.hex}; border:1px solid #0D0D0F; vertical-align:middle; margin-right:6px;"></span><strong>${inkMatch.ref.code}</strong> (${inkMatch.ref.name}) · ΔE ${inkMatch.deltaE.toFixed(1)}`;
+
+      const cmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+      const tic = cmyk.reduce((a, b) => a + b, 0);
+      const softRgb = cmykToSoftProofRgb(...cmyk, state.cmykProfile);
+      const dE = deltaE2000(rgbToLab(...sw.rgb), rgbToLab(...softRgb));
+      const prof = CMYK_PROFILES[state.cmykProfile];
+      const statusBadge = dE > 4.5
+        ? `<span class="badge badge-warn">OUT OF PRINT GAMUT (ΔE ${dE.toFixed(1)})</span>`
+        : `<span class="badge badge-pass">PRINT SAFE (ΔE ${dE.toFixed(1)})</span>`;
+      document.getElementById('gamutReport').innerHTML =
+        `${statusBadge}<div style="margin-top:6px;">TIC: ${tic}% / ${prof.tic}% max · Soft-Proof: ${rgbToHex(...softRgb)}</div>`;
+
+      const [L, C, h] = labToLch(...rgbToLab(...sw.rgb));
+      const rampEl = document.getElementById('inspRamp');
+      rampEl.innerHTML = '';
+      [92, 80, 66, 52, 38, 24, 12].forEach((stepL) => {
+        const stepRgb = lchToSrgbClamped(stepL, C * (stepL > 85 ? 0.45 : 0.92), h);
+        const stepHex = rgbToHex(...stepRgb);
+        const div = document.createElement('div');
+        div.className = 'ramp-step';
+        div.style.backgroundColor = stepHex;
+        div.title = `L*${stepL} (${stepHex})`;
+        div.addEventListener('click', () => {
+          if (sw.locked) { showToast('Swatch is locked'); return; }
+          sw.rgb = stepRgb;
+          renderAll();
+        });
+        rampEl.appendChild(div);
+      });
+    }
+
+    function addSliderRow(parent, label, min, max, val, onChange) {
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      row.innerHTML = `
+        <span class="t-label">${label}</span>
+        <input type="range" min="${min}" max="${max}" value="${val}" />
+        <input type="number" min="${min}" max="${max}" value="${val}" style="width:54px; padding:3px 5px;" />
+      `;
+      const range = row.querySelector('input[type="range"]');
+      const num = row.querySelector('input[type="number"]');
+      range.addEventListener('pointerdown', () => pushHistory());
+      range.addEventListener('input', () => { num.value = range.value; onChange(Number(range.value)); });
+      num.addEventListener('change', () => { const v = clamp(Number(num.value), min, max); range.value = v; onChange(v); });
+      parent.appendChild(row);
+    }
+
+    function getModeAngles(mode, tonicH) {
+      if (mode.angles) return mode.angles.map((a) => (tonicH + a) % 360);
+      return mode.semitones.map((st) => (tonicH + st * 30) % 360);
+    }
+
+    function drawSpectrumWheelCanvas(canvas, size) {
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const cx = size / 2, cy = size / 2, maxR = size / 2 - 4;
+      const img = ctx.createImageData(size, size);
+      const d = img.data;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const dx = x - cx, dy = y - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= maxR) {
+            let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+            if (deg < 0) deg += 360;
+            const sat = dist / maxR;
+            // Smooth HSL-to-RGB spectrum wheel for rich visual orientation
+            const h = deg / 60, c = sat * 0.92, xCol = c * (1 - Math.abs((h % 2) - 1)), m = 1 - c * 0.5;
+            let r1 = 0, g1 = 0, b1 = 0;
+            if (h < 1) { r1 = c; g1 = xCol; }
+            else if (h < 2) { r1 = xCol; g1 = c; }
+            else if (h < 3) { g1 = c; b1 = xCol; }
+            else if (h < 4) { g1 = xCol; b1 = c; }
+            else if (h < 5) { r1 = xCol; b1 = c; }
+            else { r1 = c; b1 = xCol; }
+            const idx = (y * size + x) * 4;
+            d[idx] = Math.round((r1 + (1 - sat) * 0.96 - c * 0.5 + 0.5) * 255);
+            d[idx + 1] = Math.round((g1 + (1 - sat) * 0.96 - c * 0.5 + 0.5) * 255);
+            d[idx + 2] = Math.round((b1 + (1 - sat) * 0.96 - c * 0.5 + 0.5) * 255);
+            d[idx + 3] = 255;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function renderMusicalWheel() {
+      const size = 196, cx = 98, cy = 98, r = 90;
+      const base = getSelectedSwatch();
+      const [L, C, tonicH] = labToLch(...rgbToLab(...base.rgb));
+      const mode = MUSICAL_MODES[state.musicalMode] || MUSICAL_MODES.triad;
+      const harmonyAngles = getModeAngles(mode, tonicH);
+
+      const wrap = document.getElementById('mchhWheelWrap');
+      if (!document.getElementById('wheelSpectrumCanvas')) {
+        wrap.innerHTML = `
+          <canvas id="wheelSpectrumCanvas" width="${size}" height="${size}" style="position:absolute; inset:0; border-radius:50%;"></canvas>
+          <svg id="interactiveWheelSvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="position:relative; z-index:2; cursor:crosshair;"></svg>
+        `;
+        drawSpectrumWheelCanvas(document.getElementById('wheelSpectrumCanvas'), size);
+      }
+
+      // Plot every swatch on the wheel (angle = Hue, radius = Chroma/110)
+      let spokes = '';
+      let handles = '';
+      state.swatches.forEach((sw) => {
+        const [, swC, swH] = labToLch(...rgbToLab(...sw.rgb));
+        const rad = ((swH - 90) * Math.PI) / 180;
+        const dist = clamp(swC / 105, 0.06, 0.94) * r;
+        const x = cx + dist * Math.cos(rad);
+        const y = cy + dist * Math.sin(rad);
+        const isSel = sw.id === state.selectedId;
+        const hex = rgbToHex(...sw.rgb);
+        spokes += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(13,13,15,0.65)" stroke-width="${isSel ? 1.8 : 1}" />`;
+        handles += `<circle data-wheel-id="${sw.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 9 : 6.5}" fill="${hex}" stroke="#FFFFFF" stroke-width="2" style="cursor:grab;" />
+                    <circle data-wheel-id="${sw.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 10 : 7.5}" fill="none" stroke="#0D0D0F" stroke-width="1.2" style="pointer-events:none;" />`;
+      });
+
+      const svgEl = document.getElementById('interactiveWheelSvg');
+      svgEl.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0D0D0F" stroke-width="1.2" />
+        ${spokes}
+        <circle cx="${cx}" cy="${cy}" r="3.5" fill="#FFFFFF" stroke="#0D0D0F" stroke-width="1.2" />
+        ${handles}
+      `;
+
+      let dragTargetId = null;
+      let lastAngle = null;
+      const handlePointer = (ev) => {
+        const sw = state.swatches.find((s) => s.id === dragTargetId) || getSelectedSwatch();
+        if (!sw || sw.locked) return;
+        const rect = svgEl.getBoundingClientRect();
+        const dx = ev.clientX - rect.left - cx;
+        const dy = ev.clientY - rect.top - cy;
+        let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+        if (deg < 0) deg += 360;
+        const distRatio = clamp(Math.sqrt(dx * dx + dy * dy) / r, 0.05, 1.0);
+        const newC = distRatio * 105;
+
+        if (state.wheelLinked && lastAngle !== null) {
+          const deltaDeg = deg - lastAngle;
+          state.swatches.forEach((other) => {
+            if (other.locked) return;
+            const [oL, oC, oH] = labToLch(...rgbToLab(...other.rgb));
+            const targetC = other.id === sw.id ? newC : oC;
+            other.rgb = lchToSrgbClamped(clamp(oL, 12, 92), targetC, (oH + deltaDeg + 360) % 360);
+          });
+        } else {
+          const [curL] = labToLch(...rgbToLab(...sw.rgb));
+          sw.rgb = lchToSrgbClamped(clamp(curL, 12, 92), newC, deg);
+        }
+        lastAngle = deg;
+        renderAll();
+      };
+
+      svgEl.onpointerdown = (ev) => {
+        pushHistory();
+        const hitId = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-wheel-id');
+        if (hitId) {
+          dragTargetId = Number(hitId);
+          state.selectedId = dragTargetId;
+        } else {
+          dragTargetId = state.selectedId;
+        }
+        const sw = state.swatches.find((s) => s.id === dragTargetId) || getSelectedSwatch();
+        lastAngle = labToLch(...rgbToLab(...sw.rgb))[2];
+        svgEl.setPointerCapture(ev.pointerId);
+        handlePointer(ev);
+      };
+      svgEl.onpointermove = (ev) => { if (dragTargetId !== null) handlePointer(ev); };
+      svgEl.onpointerup = () => { dragTargetId = null; lastAngle = null; };
+
+      // Sync Prominent Colors bar under wheel
+      const pBar = document.getElementById('wheelProminentBar');
+      if (pBar) {
+        const total = state.swatches.reduce((acc, s) => acc + s.ratio, 0) || 1;
+        pBar.innerHTML = '';
+        state.swatches.forEach((sw) => {
+          const pct = (sw.ratio / total) * 100;
+          if (pct > 0.5) {
+            const seg = document.createElement('div');
+            seg.style.width = `${pct}%`;
+            seg.style.backgroundColor = rgbToHex(...simulateCvd(sw.rgb, state.cvdMode));
+            pBar.appendChild(seg);
+          }
+        });
+      }
+
+      document.getElementById('mchhReadout').textContent =
+        `Anchor: ${base.code} (${Math.round(tonicH)}°) · ${mode.label}: ${harmonyAngles.map((a) => Math.round(a) + '°').join(' · ')}`;
+    }
+
+    function applyMusicalHarmony() {
+      const base = getSelectedSwatch();
+      const [L, C, tonicH] = labToLch(...rgbToLab(...base.rgb));
+      const mode = MUSICAL_MODES[state.musicalMode] || MUSICAL_MODES.major_triad;
+      const unlocked = state.swatches.filter((s) => s.id !== base.id && !s.locked);
+
+      if (!unlocked.length) { showToast('Unlock at least one secondary swatch'); return; }
+      pushHistory();
+      const angles = getModeAngles(mode, tonicH);
+      angles.slice(1).forEach((h, idx) => {
+        if (!unlocked[idx]) return;
+        const stepL = mode.mono ? clamp(L + (idx % 2 === 0 ? 22 : -22), 18, 90) : clamp(L < 30 ? 56 : L, 32, 82);
+        const stepC = mode.mono ? Math.max(12, C * 0.65) : Math.max(C, 46);
+        unlocked[idx].rgb = lchToSrgbClamped(stepL, stepC, h);
+      });
+      showToast(`Applied ${mode.label} from ${base.code}`);
+      renderAll();
+    }
+
+    function applyColorMood() {
+      const mood = document.getElementById('moodSelect').value;
+      if (mood === 'none') return;
+      pushHistory();
+      const ranges = {
+        colorful: [55, 68],
+        bright:   [74, 58],
+        muted:    [62, 22],
+        deep:     [38, 56],
+        dark:     [20, 32]
+      };
+      const [targetL, targetC] = ranges[mood] || [55, 50];
+      state.swatches.forEach((sw, idx) => {
+        if (sw.locked) return;
+        const [, , h] = labToLch(...rgbToLab(...sw.rgb));
+        const lOffset = idx === 0 ? -12 : idx === 1 ? 14 : 0;
+        sw.rgb = lchToSrgbClamped(clamp(targetL + lOffset, 10, 94), targetC, h);
+      });
+      showToast(`Applied ${mood} mood`);
+      renderAll();
+    }
+
+    function auditionMusicalChord() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) { showToast('Web Audio unavailable'); return; }
+        const ctx = new AudioCtx();
+        const mode = MUSICAL_MODES[state.musicalMode] || MUSICAL_MODES.major_triad;
+        const base = getSelectedSwatch();
+        const [, , tonicH] = labToLch(...rgbToLab(...base.rgb));
+        // Map 0..360 deg hue to base octave 261.63 Hz (C4) .. 523.25 Hz (C5) per Cianci (2025)
+        const f0 = 261.63 * Math.pow(2, tonicH / 360);
+        const now = ctx.currentTime;
+
+        mode.ratios.forEach((ratio) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f0 * ratio, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12 / mode.ratios.length, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.15);
+        });
+        showToast(`Auditioned ${mode.label} (${Math.round(f0)} Hz tonic)`);
+      } catch (e) {
+        showToast('Audio playback blocked');
+      }
+    }
+
+    function applyRatioPreset(presetKey) {
+      state.ratioPreset = presetKey;
+      const n = state.swatches.length;
+      const weights = RATIO_PRESETS[presetKey];
+      if (weights === 'itten') {
+        // Itten's Art of Color: area is proportional to visual lightness/luminance weight
+        const lums = state.swatches.map((sw) => Math.max(0.15, wcagLuminance(sw.rgb) + 0.15));
+        const sum = lums.reduce((a, b) => a + b, 0);
+        state.swatches.forEach((sw, i) => { sw.ratio = Number(((lums[i] / sum) * 100).toFixed(1)); });
+      } else if (!weights) {
+        const eq = Number((100 / n).toFixed(1));
+        state.swatches.forEach((s, i) => { s.ratio = i === 0 ? Number((100 - eq * (n - 1)).toFixed(1)) : eq; });
+      } else {
+        state.swatches.forEach((s, i) => { s.ratio = i < weights.length ? weights[i] : 0; });
+      }
+      renderAll();
+    }
+
+    function renderRatios() {
+      document.querySelectorAll('[data-ratio]').forEach((b) => b.classList.toggle('active', b.dataset.ratio === state.ratioPreset));
+      const total = state.swatches.reduce((acc, s) => acc + s.ratio, 0) || 1;
+      const bar = document.getElementById('ratioBar');
+      bar.innerHTML = '';
+      const sliders = document.getElementById('ratioSliders');
+      sliders.innerHTML = '';
+
+      state.swatches.forEach((sw) => {
+        const pct = (sw.ratio / total) * 100;
+        const dispRgb = simulateCvd(sw.rgb, state.cvdMode);
+        const textCol = Math.abs(apcaContrast([13, 13, 15], dispRgb)) > 55 ? '#0D0D0F' : '#FFFFFF';
+        if (pct > 0.5) {
+          const seg = document.createElement('div');
+          seg.className = 'ratio-segment';
+          seg.style.width = `${pct}%`;
+          seg.style.backgroundColor = rgbToHex(...dispRgb);
+          seg.style.color = textCol;
+          seg.textContent = pct >= 8 ? `${sw.code.replace('STEPH-', '#')} ${pct.toFixed(0)}%` : '';
+          bar.appendChild(seg);
+        }
+
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+        row.style.gridTemplateColumns = '115px 1fr 56px';
+        row.innerHTML = `
+          <span class="t-mono" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sw.name}</span>
+          <input type="range" min="0" max="100" step="0.5" value="${sw.ratio}" />
+          <span class="t-mono" style="text-align:right;">${pct.toFixed(1)}%</span>
+        `;
+        row.querySelector('input[type="range"]').addEventListener('input', (e) => {
+          state.ratioPreset = 'custom';
+          sw.ratio = Number(e.target.value);
+          renderRatios();
+            });
+        sliders.appendChild(row);
+      });
+    }
+
+    function shuffleContextCombo() {
+      const n = state.swatches.length;
+      if (n < 2) return;
+      const indices = Array.from({ length: n }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      state.contextPermutation = indices;
+      state.previewBgId = 'auto';
+      state.previewSlots = { bg: 'auto', surf: 'auto', txt: 'auto', muted: 'auto', acc: 'auto', plate: 'auto' };
+      renderLiveContextStage();
+    }
+
+    function scorePair(fgRgb, bgRgb, targetWcag, targetLc) {
+      const w = wcagContrast(fgRgb, bgRgb);
+      const l = Math.abs(apcaContrast(fgRgb, bgRgb));
+      const wScore = Math.min(1, w / targetWcag);
+      const lScore = Math.min(1, l / targetLc);
+      return (wScore * 0.55 + lScore * 0.45) * 100;
+    }
+
+    function getResolvedPreviewSlots() {
+      const n = state.swatches.length;
+      const byId = (id) => state.swatches.find((x) => String(x.id) === String(id));
+      let autoBg, autoSurf, autoTxt, autoMuted, autoAcc, autoPlate;
+
+      if (state.contextPermutation && state.contextPermutation.length === n) {
+        const p = state.contextPermutation.map((idx) => state.swatches[idx]);
+        autoBg = state.previewBgId === 'auto' ? p[0] : (byId(state.previewBgId) || p[0]);
+        const rest = p.filter((x) => x.id !== autoBg.id);
+        autoTxt = rest[0] || autoBg;
+        autoAcc = rest[1] || autoTxt;
+        autoSurf = rest[2] || autoBg;
+        autoPlate = rest[3] || autoAcc;
+        autoMuted = rest[4] || autoTxt;
+      } else {
+        const roleBg = state.swatches.find((x) => x.role === 'Background' || x.role === 'Paper / Stock')
+          || [...state.swatches].sort((a, b) => b.ratio - a.ratio)[0];
+        autoBg = state.previewBgId === 'auto' ? roleBg : (byId(state.previewBgId) || roleBg);
+        autoSurf = state.swatches.find((x) => (x.role === 'Surface' || x.role === 'Tint / Panel') && x.id !== autoBg.id)
+          || state.swatches.find((x) => x.id !== autoBg.id) || autoBg;
+        autoTxt = state.swatches.find((x) => (x.role === 'Text Primary' || x.role === 'Body Ink') && x.id !== autoBg.id)
+          || state.swatches.find((x) => x.id !== autoBg.id) || state.swatches[0];
+        autoMuted = state.swatches.find((x) => (x.role === 'Text Muted' || x.role === 'Folio / Caption') && x.id !== autoBg.id)
+          || autoTxt;
+        autoAcc = state.swatches.find((x) => ['Accent', 'Primary Brand', 'Rule / Accent', 'Masthead / Display', 'Spot / Plate'].includes(x.role) && x.id !== autoBg.id)
+          || state.swatches[2] || autoTxt;
+        autoPlate = state.swatches.find((x) => x.id !== autoBg.id && x.id !== autoTxt.id && x.id !== autoAcc.id) || autoAcc;
+      }
+
+      const bgSw = (state.previewSlots.bg !== 'auto' && byId(state.previewSlots.bg)) || autoBg;
+      const surfSw = (state.previewSlots.surf !== 'auto' && byId(state.previewSlots.surf)) || autoSurf;
+      const txtSw = (state.previewSlots.txt !== 'auto' && byId(state.previewSlots.txt)) || autoTxt;
+      const mutedSw = (state.previewSlots.muted !== 'auto' && byId(state.previewSlots.muted)) || autoMuted;
+      const accSw = (state.previewSlots.acc !== 'auto' && byId(state.previewSlots.acc)) || autoAcc;
+      const plateSw = (state.previewSlots.plate !== 'auto' && byId(state.previewSlots.plate)) || autoPlate;
+
+      const bgSim = simulateCvd(bgSw.rgb, state.cvdMode);
+      const surfSim = simulateCvd(surfSw.rgb, state.cvdMode);
+      const txtSim = simulateCvd(txtSw.rgb, state.cvdMode);
+      const mutedSim = simulateCvd(mutedSw.rgb, state.cvdMode);
+      const accSim = simulateCvd(accSw.rgb, state.cvdMode);
+      const plateSim = simulateCvd(plateSw.rgb, state.cvdMode);
+
+      const sBody = scorePair(txtSim, bgSim, 7.0, 90);
+      const sSurf = scorePair(txtSim, surfSim, 4.5, 75);
+      const sMuted = scorePair(mutedSim, bgSim, 4.5, 60);
+      const sAcc = scorePair(accSim, bgSim, 3.0, 45);
+      const totalScore = Math.round(sBody * 0.40 + sSurf * 0.25 + sMuted * 0.20 + sAcc * 0.15);
+
+      return { bgSw, surfSw, txtSw, mutedSw, accSw, plateSw, bgSim, surfSim, txtSim, mutedSim, accSim, plateSim, totalScore };
+    }
+
+    function renderLiveContextStage() {
+      const stage = document.getElementById('liveContextStage');
+      const bgSel = document.getElementById('previewBgSelect');
+      const slotBar = document.getElementById('contextSlotBar');
+      if (!stage) return;
+
+      if (bgSel) {
+        bgSel.innerHTML = `<option value="auto" ${state.previewBgId === 'auto' ? 'selected' : ''}>BG: Auto / Shuffled</option>` +
+          state.swatches.map((sw) => `<option value="${sw.id}" ${String(state.previewBgId) === String(sw.id) ? 'selected' : ''}>BG: ${sw.name} (${rgbToHex(...sw.rgb)})</option>`).join('');
+      }
+
+      const n = state.swatches.length;
+      const byId = (id) => state.swatches.find((x) => String(x.id) === String(id));
+      let autoBg, autoSurf, autoTxt, autoMuted, autoAcc, autoPlate;
+
+      if (state.contextPermutation && state.contextPermutation.length === n) {
+        const p = state.contextPermutation.map((idx) => state.swatches[idx]);
+        autoBg = state.previewBgId === 'auto' ? p[0] : (byId(state.previewBgId) || p[0]);
+        const rest = p.filter((x) => x.id !== autoBg.id);
+        autoTxt = rest[0] || autoBg;
+        autoAcc = rest[1] || autoTxt;
+        autoSurf = rest[2] || autoBg;
+        autoPlate = rest[3] || autoAcc;
+        autoMuted = rest[4] || autoTxt;
+      } else {
+        const roleBg = state.swatches.find((x) => x.role === 'Background' || x.role === 'Paper / Stock')
+          || [...state.swatches].sort((a, b) => b.ratio - a.ratio)[0];
+        autoBg = state.previewBgId === 'auto' ? roleBg : (byId(state.previewBgId) || roleBg);
+        autoSurf = state.swatches.find((x) => (x.role === 'Surface' || x.role === 'Tint / Panel') && x.id !== autoBg.id)
+          || state.swatches.find((x) => x.id !== autoBg.id) || autoBg;
+        autoTxt = state.swatches.find((x) => (x.role === 'Text Primary' || x.role === 'Body Ink') && x.id !== autoBg.id)
+          || state.swatches.find((x) => x.id !== autoBg.id) || state.swatches[0];
+        autoMuted = state.swatches.find((x) => (x.role === 'Text Muted' || x.role === 'Folio / Caption') && x.id !== autoBg.id)
+          || autoTxt;
+        autoAcc = state.swatches.find((x) => ['Accent', 'Primary Brand', 'Rule / Accent', 'Masthead / Display', 'Spot / Plate'].includes(x.role) && x.id !== autoBg.id)
+          || state.swatches[2] || autoTxt;
+        autoPlate = state.swatches.find((x) => x.id !== autoBg.id && x.id !== autoTxt.id && x.id !== autoAcc.id) || autoAcc;
+      }
+
+      const bgSw = (state.previewSlots.bg !== 'auto' && byId(state.previewSlots.bg)) || autoBg;
+      const surfSw = (state.previewSlots.surf !== 'auto' && byId(state.previewSlots.surf)) || autoSurf;
+      const txtSw = (state.previewSlots.txt !== 'auto' && byId(state.previewSlots.txt)) || autoTxt;
+      const mutedSw = (state.previewSlots.muted !== 'auto' && byId(state.previewSlots.muted)) || autoMuted;
+      const accSw = (state.previewSlots.acc !== 'auto' && byId(state.previewSlots.acc)) || autoAcc;
+      const plateSw = (state.previewSlots.plate !== 'auto' && byId(state.previewSlots.plate)) || autoPlate;
+
+      // Render 6-slot label selector bar
+      if (slotBar) {
+        const isPub = state.roleSet === 'pub';
+        const slotDefs = [
+          { key: 'bg',    label: isPub ? 'Paper / Stock' : 'Background', cur: bgSw },
+          { key: 'surf',  label: isPub ? 'Tint / Panel' : 'Surface',     cur: surfSw },
+          { key: 'txt',   label: isPub ? 'Body Ink' : 'Text Primary',    cur: txtSw },
+          { key: 'muted', label: isPub ? 'Folio / Caption' : 'Text Muted', cur: mutedSw },
+          { key: 'acc',   label: isPub ? 'Rule / Accent' : 'Accent / CTA', cur: accSw },
+          { key: 'plate', label: isPub ? 'Spot / Plate' : 'Feature Plate', cur: plateSw }
+        ];
+        slotBar.innerHTML = slotDefs.map((sd) => {
+          const opts = state.swatches.map((sw) =>
+            `<option value="${sw.id}" ${sw.id === sd.cur.id ? 'selected' : ''}>${sw.name} (${rgbToHex(...sw.rgb)})</option>`
+          ).join('');
+          return `
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <span class="t-label" style="font-size:10px;">${sd.label}</span>
+              <select data-slot-key="${sd.key}" aria-label="${sd.label}" style="width:100%; font-size:10.5px; padding:4px 6px;">${opts}</select>
+            </div>
+          `;
+        }).join('');
+        slotBar.querySelectorAll('[data-slot-key]').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const k = e.target.dataset.slotKey;
+            state.previewSlots[k] = e.target.value;
+            if (k === 'bg') state.previewBgId = e.target.value;
+            renderLiveContextStage();
+          });
+        });
+      }
+
+      // Compute Total Visibility & Contrast Score (0-100) weighted by label preferences
+      const bgSim = simulateCvd(bgSw.rgb, state.cvdMode);
+      const surfSim = simulateCvd(surfSw.rgb, state.cvdMode);
+      const txtSim = simulateCvd(txtSw.rgb, state.cvdMode);
+      const mutedSim = simulateCvd(mutedSw.rgb, state.cvdMode);
+      const accSim = simulateCvd(accSw.rgb, state.cvdMode);
+      const plateSim = simulateCvd(plateSw.rgb, state.cvdMode);
+
+      const sBody = scorePair(txtSim, bgSim, 7.0, 90);
+      const sSurf = scorePair(txtSim, surfSim, 4.5, 75);
+      const sMuted = scorePair(mutedSim, bgSim, 4.5, 60);
+      const sAcc = scorePair(accSim, bgSim, 3.0, 45);
+      const totalScore = Math.round(sBody * 0.40 + sSurf * 0.25 + sMuted * 0.20 + sAcc * 0.15);
+
+      const scoreBadge = document.getElementById('contextTotalScoreBadge');
+      const scoreDetail = document.getElementById('contextScoreDetail');
+      if (scoreBadge) {
+        const tier = totalScore >= 85 ? 'EXCELLENT' : totalScore >= 70 ? 'GOOD' : totalScore >= 50 ? 'FAIR' : 'POOR';
+        scoreBadge.className = `badge ${totalScore >= 70 ? 'badge-pass' : totalScore >= 50 ? 'badge-warn' : 'badge-fail'}`;
+        scoreBadge.textContent = `VISIBILITY SCORE ${totalScore} / 100 · ${tier}`;
+      }
+      if (scoreDetail) {
+        scoreDetail.textContent = `Body ${wcagContrast(txtSim, bgSim).toFixed(1)}:1 · Surface ${wcagContrast(txtSim, surfSim).toFixed(1)}:1 · Muted ${wcagContrast(mutedSim, bgSim).toFixed(1)}:1 · Accent ${wcagContrast(accSim, bgSim).toFixed(1)}:1`;
+      }
+
+      const bgHex = rgbToHex(...bgSim);
+      const surfHex = rgbToHex(...surfSim);
+      const txtHex = rgbToHex(...txtSim);
+      const mutedHex = rgbToHex(...mutedSim);
+      const accHex = rgbToHex(...accSim);
+      const plateHex = rgbToHex(...plateSim);
+
+      const bestTextOn = (bgRgb) => Math.abs(apcaContrast([13,13,15], bgRgb)) > Math.abs(apcaContrast([255,255,255], bgRgb)) ? '#0D0D0F' : '#FFFFFF';
+      const accTxt = bestTextOn(accSim);
+      const surfTxt = wcagContrast(txtSim, surfSim) >= 3.0 ? txtHex : bestTextOn(surfSim);
+      const plateTxt = bestTextOn(plateSim);
+
+      const mainWcag = wcagContrast(txtSim, bgSim);
+      const mainLc = Math.abs(apcaContrast(txtSim, bgSim));
+
+      const allChipsHtml = state.swatches.map((sw) =>
+        `<span title="${sw.name}" style="flex:${Math.max(1, sw.ratio)}; height:8px; background:${rgbToHex(...simulateCvd(sw.rgb, state.cvdMode))};"></span>`
+      ).join('');
+
+      const webHtml = `
+        <div style="background:${bgHex}; color:${txtHex}; border:1px solid #0D0D0F; border-radius:6px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(13,13,15,0.2); padding-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:14px; height:14px; background:${accHex}; display:inline-block;"></span>
+              <span style="font-family:var(--font-display); font-weight:700; font-size:15px;">STUDIO.WEB</span>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; font-family:var(--font-mono); font-size:11px;">
+              <span>Work</span><span>Index</span>
+              <span style="background:${accHex}; color:${accTxt}; padding:4px 9px; border-radius:3px; font-weight:700;">Start</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:inline-block; background:${plateHex}; color:${plateTxt}; padding:2px 7px; border-radius:3px; font-family:var(--font-mono); font-size:10px; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:8px;">
+              WEBSITE UI · ${mainWcag.toFixed(1)}:1 · Lc ${mainLc.toFixed(0)}
+            </div>
+            <div style="font-family:var(--font-display); font-weight:700; font-size:30px; line-height:1.05; letter-spacing:-0.025em;">30px Hero Display</div>
+            <div style="font-size:16px; font-weight:500; line-height:1.35; margin-top:6px;">16px subhead hierarchy on ${bgSw.name} canvas.</div>
+            <p style="font-size:13.5px; line-height:1.5; margin:8px 0 0; opacity:0.92;">13.5px body copy evaluating sustained reading legibility, link contrast, and multi-surface depth across your full palette.</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="background:${surfHex}; color:${surfTxt}; border:1px solid rgba(13,13,15,0.18); border-radius:4px; padding:12px;">
+              <div style="font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; opacity:0.8;">01 / SURFACE CARD</div>
+              <div style="font-weight:700; font-size:13px; margin-top:4px;">${surfSw.name}</div>
+              <div style="font-size:11px; opacity:0.85; margin-top:2px;">11px card metadata</div>
+            </div>
+            <div style="background:${plateHex}; color:${plateTxt}; border-radius:4px; padding:12px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; opacity:0.85;">02 / FEATURE PLATE</div>
+              <div style="font-weight:700; font-size:13px; margin-top:4px;">${plateSw.name}</div>
+              <div style="font-family:var(--font-mono); font-size:10px; margin-top:4px; text-decoration:underline;">Action Link →</div>
+            </div>
+          </div>
+
+          <div style="display:flex; overflow:hidden; border-radius:2px; border:1px solid rgba(13,13,15,0.2);">${allChipsHtml}</div>
+        </div>
+      `;
+
+      const pubHtml = `
+        <div style="background:${bgHex}; color:${txtHex}; border:1px solid #0D0D0F; border-radius:6px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; flex:1;">
+            <div style="border-right:1px solid rgba(13,13,15,0.22); padding-right:14px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:${mutedHex}; border-bottom:1px solid currentColor; padding-bottom:4px;">
+                  <span>ISSUE 04</span><span>VERSO / 12</span>
+                </div>
+                <div style="width:42px; height:5px; background:${accHex}; margin:12px 0 8px;"></div>
+                <div style="font-family:var(--font-display); font-weight:700; font-size:32px; line-height:0.98; letter-spacing:-0.03em;">Editorial Masthead</div>
+              </div>
+              <div style="background:${plateHex}; color:${plateTxt}; padding:14px; margin:10px 0; border-radius:3px;">
+                <div style="font-family:var(--font-mono); font-size:9px; text-transform:uppercase; opacity:0.85;">DUOTONE / SPOT PLATE</div>
+                <div style="font-family:var(--font-display); font-weight:700; font-size:22px; line-height:1; margin-top:6px;">04</div>
+              </div>
+              <div style="font-family:var(--font-serif); font-style:italic; font-size:16px; line-height:1.25; color:${accHex};">
+                “16px pull quote testing accent ink against ${bgSw.name} stock.”
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:${mutedHex}; border-bottom:1px solid currentColor; padding-bottom:4px; margin-bottom:10px;">
+                  <span>CHAPTER SPECIMEN</span><span>RECTO / 13</span>
+                </div>
+                <div style="font-weight:700; font-size:15px; margin-bottom:6px;">15px Section Subhead</div>
+                <p style="font-size:12px; line-height:1.52; margin:0;">12px body column set flush-left ragged-right. Evaluates sustained print ink density on ${bgSw.name} paper with ${txtSw.name} body ink.</p>
+              </div>
+              <div style="background:${surfHex}; color:${surfTxt}; padding:11px 12px; border-left:4px solid ${accHex}; border-radius:2px;">
+                <div style="font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; font-weight:700; margin-bottom:3px;">Sidebar / Tint Panel</div>
+                <div style="font-size:11px; line-height:1.4;">11px editorial note using ${surfSw.name} tint and ${accSw.name} rule.</div>
+              </div>
+              <div style="font-family:var(--font-mono); font-size:9.5px; color:${mutedHex}; border-top:1px solid rgba(13,13,15,0.2); padding-top:6px;">
+                FG: ${txtSw.name} · BG: ${bgSw.name} · ACC: ${accSw.name}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; overflow:hidden; border-radius:2px; border:1px solid rgba(13,13,15,0.2);">${allChipsHtml}</div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-context-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.contextMode === state.contextMode);
+      });
+
+      if (state.contextMode === 'website') {
+        stage.style.gridTemplateColumns = '1fr';
+        stage.innerHTML = webHtml;
+      } else if (state.contextMode === 'publication') {
+        stage.style.gridTemplateColumns = '1fr';
+        stage.innerHTML = pubHtml;
+      } else {
+        stage.style.gridTemplateColumns = 'repeat(auto-fit, minmax(380px, 1fr))';
+        stage.innerHTML = webHtml + pubHtml;
+      }
+    }
+
+    function renderContrastMatrix() {
+      const gridEl = document.getElementById('auditGrid');
+      const wrapEl = document.getElementById('matrixWrap');
+      const table = document.getElementById('contrastMatrix');
+      const isGrid = state.auditView === 'grid';
+      if (gridEl) gridEl.style.display = isGrid ? 'grid' : 'none';
+      if (wrapEl) wrapEl.style.display = isGrid ? 'none' : 'block';
+
+      document.querySelectorAll('[data-audit-filter]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.auditFilter === state.auditFilter);
+      });
+      const toggleBtn = document.getElementById('btnToggleAuditView');
+      if (toggleBtn) toggleBtn.textContent = isGrid ? 'Matrix View' : 'Card Grid';
+
+      if (gridEl) {
+        gridEl.innerHTML = '';
+        state.swatches.forEach((fg) => {
+          state.swatches.forEach((bg) => {
+            if (fg.id === bg.id) return;
+            const fgSim = simulateCvd(fg.rgb, state.cvdMode);
+            const bgSim = simulateCvd(bg.rgb, state.cvdMode);
+            const lc = Math.abs(apcaContrast(fgSim, bgSim));
+            const wcag = wcagContrast(fgSim, bgSim);
+
+            let badgeClass = 'badge-fail', grade = 'FAIL', cat = 'fail';
+            if (wcag >= 7.0 && lc >= 90) { badgeClass = 'badge-pass'; grade = 'AAA'; cat = 'pass'; }
+            else if (wcag >= 4.5 && lc >= 60) { badgeClass = 'badge-pass'; grade = 'AA 1.4.3'; cat = 'pass'; }
+            else if (wcag >= 3.0) { badgeClass = 'badge-warn'; grade = 'UI 1.4.11'; cat = 'ui'; }
+
+            if (state.auditFilter !== 'all' && state.auditFilter !== cat) return;
+
+            const isSelected = state.selectedPair.fgId === fg.id && state.selectedPair.bgId === bg.id;
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `audit-card ${isSelected ? 'selected' : ''}`;
+            card.innerHTML = `
+              <div class="audit-preview" style="background:${rgbToHex(...bgSim)}; color:${rgbToHex(...fgSim)};">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <span style="font-family:var(--font-display); font-weight:700; font-size:36px; line-height:0.95;">Aa</span>
+                  <span style="font-family:var(--font-mono); font-size:9.5px; opacity:0.85;">${fg.code} / ${bg.code}</span>
+                </div>
+                <div>
+                  <div style="font-family:var(--font-display); font-weight:700; font-size:14px; line-height:1.15;">${fg.name} on ${bg.name}</div>
+                  <div style="font-family:var(--font-mono); font-size:9.5px; opacity:0.85; margin-top:2px;">${fg.role} · ${bg.role}</div>
+                </div>
+              </div>
+              <div class="audit-meta" style="padding:10px 12px;">
+                <span><strong>${wcag.toFixed(2)}:1</strong> · Lc ${lc.toFixed(0)}</span>
+                <span class="badge ${badgeClass}">${grade}</span>
+              </div>
+            `;
+            card.addEventListener('click', () => {
+              state.selectedPair = { fgId: fg.id, bgId: bg.id };
+              renderContrastMatrix();
+              renderTypeSpecimen();
+            });
+            gridEl.appendChild(card);
+          });
+        });
+        if (!gridEl.children.length) {
+          gridEl.innerHTML = '<div class="t-caption" style="padding:12px;">No pairs match this filter.</div>';
+        }
+      }
+
+      let html = '<thead><tr><th>FG \\ BG</th>';
+      state.swatches.forEach((bg) => {
+        html += `<th>${bg.code}<br><span style="font-weight:400; color:var(--color-mid-grey);">${bg.name}</span></th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      state.swatches.forEach((fg) => {
+        html += `<tr><th>${fg.code}<br><span style="font-weight:400; color:var(--color-mid-grey);">${fg.name}</span></th>`;
+        state.swatches.forEach((bg) => {
+          if (fg.id === bg.id) {
+            html += `<td style="background:var(--color-fog); color:var(--color-mid-grey);">—</td>`;
+            return;
+          }
+          const fgSim = simulateCvd(fg.rgb, state.cvdMode);
+          const bgSim = simulateCvd(bg.rgb, state.cvdMode);
+          const lc = Math.abs(apcaContrast(fgSim, bgSim));
+          const wcag = wcagContrast(fgSim, bgSim);
+
+          let badgeClass = 'badge-fail', grade = 'FAIL';
+          if (wcag >= 7.0 && lc >= 90) { badgeClass = 'badge-pass'; grade = 'AAA'; }
+          else if (wcag >= 4.5 && lc >= 60) { badgeClass = 'badge-pass'; grade = 'AA 1.4.3'; }
+          else if (wcag >= 3.0) { badgeClass = 'badge-warn'; grade = 'UI 1.4.11'; }
+
+          const isSelected = state.selectedPair.fgId === fg.id && state.selectedPair.bgId === bg.id;
+          html += `
+            <td style="${isSelected ? 'outline:2px solid var(--color-cobalt); outline-offset:-2px;' : ''}">
+              <button class="matrix-cell-btn" data-fg="${fg.id}" data-bg="${bg.id}">
+                <span>Lc ${lc.toFixed(0)} · ${wcag.toFixed(1)}:1</span>
+                <span class="badge ${badgeClass}">${grade}</span>
+              </button>
+            </td>
+          `;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      table.innerHTML = html;
+
+      table.querySelectorAll('.matrix-cell-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedPair = { fgId: Number(btn.dataset.fg), bgId: Number(btn.dataset.bg) };
+          renderContrastMatrix();
+          renderTypeSpecimen();
+        });
+      });
+    }
+
+    function renderTypeSpecimen() {
+      const fg = state.swatches.find((s) => s.id === state.selectedPair.fgId) || state.swatches[0];
+      const bg = state.swatches.find((s) => s.id === state.selectedPair.bgId) || state.swatches[1] || state.swatches[0];
+      const fgSim = simulateCvd(fg.rgb, state.cvdMode);
+      const bgSim = simulateCvd(bg.rgb, state.cvdMode);
+      const lc = apcaContrast(fgSim, bgSim);
+      const wcag = wcagContrast(fgSim, bgSim);
+
+      const fgSel = document.getElementById('fgPairSelect');
+      const bgSel = document.getElementById('bgPairSelect');
+      if (fgSel && bgSel) {
+        const opts = (selId) => state.swatches.map((sw) =>
+          `<option value="${sw.id}" ${sw.id === selId ? 'selected' : ''}>${sw.name} [${sw.role}]</option>`
+        ).join('');
+        fgSel.innerHTML = opts(fg.id);
+        bgSel.innerHTML = opts(bg.id);
+      }
+
+      const fgL = Math.round(rgbToLab(...fg.rgb)[0]);
+      const bgL = Math.round(rgbToLab(...bg.rgb)[0]);
+      document.getElementById('fgPairLabel').textContent = `FG: ${fg.role} (L*${fgL})`;
+      document.getElementById('bgPairLabel').textContent = `BG: ${bg.role} (L*${bgL})`;
+      document.getElementById('fgLightnessSlider').value = fgL;
+      document.getElementById('bgLightnessSlider').value = bgL;
+
+      const box = document.getElementById('typeSpecimenBox');
+      box.style.color = rgbToHex(...fgSim);
+      box.style.backgroundColor = rgbToHex(...bgSim);
+      document.getElementById('typeSpecimenScore').textContent =
+        `${fg.name} (${fg.role}) on ${bg.name} (${bg.role}) · ${wcag.toFixed(2)}:1 · Lc ${Math.abs(lc).toFixed(1)}`;
+
+      const pill = (ok) => `<span class="badge ${ok ? 'badge-pass' : 'badge-fail'}">${ok ? 'PASS' : 'FAIL'}</span>`;
+      document.getElementById('webaimCards').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#FFFFFF; padding:6px 8px; border:1px solid #D4D4CE;">
+          <span class="t-mono">Normal Text (1.4.3 / 1.4.6)</span>
+          <span style="display:flex; gap:4px;">AA ${pill(wcag >= 4.5)} AAA ${pill(wcag >= 7.0)}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#FFFFFF; padding:6px 8px; border:1px solid #D4D4CE;">
+          <span class="t-mono">Large Text (18pt+ / 14pt B)</span>
+          <span style="display:flex; gap:4px;">AA ${pill(wcag >= 3.0)} AAA ${pill(wcag >= 4.5)}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#FFFFFF; padding:6px 8px; border:1px solid #D4D4CE;">
+          <span class="t-mono">UI &amp; Graphics (1.4.11)</span>
+          <span style="display:flex; gap:4px;">AA ${pill(wcag >= 3.0)}</span>
+        </div>
+      `;
+    }
+
+    let pendingOptimiseOptions = []; // [{ swatchId, selectedIdx, options: [{ label, rgb, dE, lc, wcag, printDE }] }]
+
+    function solveLchTarget(origRgb, anchorRgb, targetLc, targetWcag, chromaScale) {
+      const origLab = rgbToLab(...origRgb);
+      const [L0, C0, h] = labToLch(...origLab);
+      const C = C0 * chromaScale;
+      const anchorLum = wcagLuminance(anchorRgb);
+      const goDarker = anchorLum > 0.35;
+      let bestL = L0, lo = goDarker ? 2 : L0, hi = goDarker ? L0 : 98;
+      for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) / 2;
+        const candRgb = lchToSrgbClamped(mid, C, h);
+        const lc = Math.abs(apcaContrast(candRgb, anchorRgb));
+        const wc = wcagContrast(candRgb, anchorRgb);
+        if (lc >= targetLc && wc >= targetWcag) {
+          bestL = mid;
+          if (goDarker) lo = mid; else hi = mid;
+        } else {
+          if (goDarker) hi = mid; else lo = mid;
+        }
+      }
+      const rgb = lchToSrgbClamped(bestL, C, h);
+      const dE = deltaE2000(origLab, rgbToLab(...rgb));
+      const lc = Math.abs(apcaContrast(rgb, anchorRgb));
+      const wcag = wcagContrast(rgb, anchorRgb);
+      const cmyk = rgbToCmyk(...rgb, state.cmykProfile);
+      const softRgb = cmykToSoftProofRgb(...cmyk, state.cmykProfile);
+      const printDE = deltaE2000(rgbToLab(...rgb), rgbToLab(...softRgb));
+      return { rgb, dE, lc, wcag, printDE };
+    }
+
+    function runOptimiseMode() {
+      const target = document.getElementById('optimiseTarget').value;
+      const targetLc = target === 'strict_aaa' ? 90 : 75;
+      const targetWcag = target === 'strict_aaa' ? 7.0 : 4.5;
+
+      const bgAnchor = state.swatches.find((s) => s.role === 'Background' || s.role === 'Paper / Stock')
+        || [...state.swatches].sort((a, b) => b.ratio - a.ratio)[0];
+
+      pendingOptimiseOptions = [];
+
+      state.swatches.forEach((sw) => {
+        if (sw.locked || sw.id === bgAnchor.id) return;
+        const origLab = rgbToLab(...sw.rgb);
+        const curLc = Math.abs(apcaContrast(sw.rgb, bgAnchor.rgb));
+        const curWcag = wcagContrast(sw.rgb, bgAnchor.rgb);
+        const curCmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+        const curPrintDE = deltaE2000(origLab, rgbToLab(...cmykToSoftProofRgb(...curCmyk, state.cmykProfile)));
+
+        const needsContrast = curLc < targetLc || curWcag < targetWcag;
+        const needsGamut = curPrintDE > 4.5;
+        if (!needsContrast && !needsGamut) return;
+
+        const optMin = solveLchTarget(sw.rgb, bgAnchor.rgb, targetLc, targetWcag, 1.0);
+        const optPrint = solveLchTarget(sw.rgb, bgAnchor.rgb, targetLc, targetWcag, 0.80);
+        const optAaa = solveLchTarget(sw.rgb, bgAnchor.rgb, 90, 7.0, 0.92);
+
+        const options = [
+          { label: 'Minimal L* Shift (Keep Hue & Chroma)', ...optMin },
+          { label: 'Cross-Media Print-Safe (Chroma -20%)', ...optPrint },
+          { label: 'Strict AAA (7.0:1 / Lc 90+)', ...optAaa }
+        ];
+
+        pendingOptimiseOptions.push({
+          swatchId: sw.id,
+          code: sw.code,
+          name: sw.name,
+          origRgb: [...sw.rgb],
+          selectedIdx: target === 'cross_media' ? 1 : (target === 'strict_aaa' ? 2 : 0),
+          options
+        });
+      });
+
+      renderOptimiseOptions();
+    }
+
+    function renderOptimiseOptions() {
+      const list = document.getElementById('optimiseOptionsList');
+      const applyBtn = document.getElementById('btnApplySelectedOpt');
+      list.innerHTML = '';
+
+      if (!pendingOptimiseOptions.length) {
+        applyBtn.disabled = true;
+        document.getElementById('optimiseLog').innerHTML =
+          '<span class="badge badge-pass">ALL CLEAR</span> Unlocked swatches already meet the selected contrast &amp; gamut targets.';
+        return;
+      }
+
+      applyBtn.disabled = false;
+      document.getElementById('optimiseLog').innerHTML =
+        `Found <strong>${pendingOptimiseOptions.length}</strong> swatch(es) to refine. Choose an option per swatch, then click <strong>Apply Selected</strong>.`;
+
+      pendingOptimiseOptions.forEach((group, gIdx) => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#FFFFFF; border:1px solid #D4D4CE; padding:8px; border-radius:4px;';
+        let optsHtml = '';
+        group.options.forEach((opt, oIdx) => {
+          const hexNew = rgbToHex(...opt.rgb);
+          const hexOrig = rgbToHex(...group.origRgb);
+          const checked = group.selectedIdx === oIdx ? 'checked' : '';
+          optsHtml += `
+            <label style="display:flex; flex-direction:column; gap:6px; padding:8px 10px; margin-top:6px; border:${group.selectedIdx === oIdx ? '2px solid #0D0D0F' : '1px solid #D8D8D2'}; background:${group.selectedIdx === oIdx ? '#F9F9F6' : '#FFFFFF'}; cursor:pointer; font-family:var(--font-mono); font-size:10.5px; border-radius:4px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="display:flex; align-items:center; gap:7px; font-weight:600; color:#0D0D0F;">
+                  <input type="radio" name="opt_${group.swatchId}" value="${oIdx}" data-gidx="${gIdx}" data-oidx="${oIdx}" ${checked} />
+                  <span>${opt.label}</span>
+                </span>
+                <span style="color:var(--color-mid-grey); white-space:nowrap;">${opt.wcag.toFixed(1)}:1 · Lc ${opt.lc.toFixed(0)} · ΔE ${opt.dE.toFixed(1)}</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr auto 1.4fr; align-items:center; gap:8px;">
+                <div style="height:104px; background:${hexOrig}; border:1px solid #86868A; border-radius:4px; display:flex; align-items:flex-end; padding:6px 8px;">
+                  <span style="background:rgba(13,13,15,0.82); color:#FFFFFF; font-size:9.5px; padding:2px 5px;">ORIG ${hexOrig}</span>
+                </div>
+                <span style="font-size:14px; font-weight:700;">→</span>
+                <div style="height:104px; background:${hexNew}; border:1px solid #0D0D0F; border-radius:4px; display:flex; align-items:flex-end; justify-content:space-between; padding:6px 8px;">
+                  <span style="background:rgba(13,13,15,0.85); color:#FFFFFF; font-size:9.5px; padding:2px 5px;">${hexNew}</span>
+                  <span style="background:rgba(255,255,255,0.92); color:#0D0D0F; font-size:9px; font-weight:700; padding:2px 5px;">NEW</span>
+                </div>
+              </div>
+            </label>
+          `;
+        });
+        card.innerHTML = `<div class="t-label">${group.code} · ${group.name}</div>${optsHtml}`;
+        card.querySelectorAll('input[type="radio"]').forEach((rad) => {
+          rad.addEventListener('change', (e) => {
+            pendingOptimiseOptions[Number(e.target.dataset.gidx)].selectedIdx = Number(e.target.dataset.oidx);
+            renderOptimiseOptions();
+          });
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function applySelectedOptimisations() {
+      if (!pendingOptimiseOptions.length) return;
+      pushHistory();
+      state.snapshotBeforeOptimise = JSON.parse(JSON.stringify(state.swatches));
+      state.showingBefore = false;
+      state.lastOptimiseDeltas = {};
+
+      const appliedNotes = [];
+      pendingOptimiseOptions.forEach((group) => {
+        const sw = state.swatches.find((s) => s.id === group.swatchId);
+        const chosen = group.options[group.selectedIdx];
+        if (sw && chosen && !sw.locked) {
+          sw.rgb = [...chosen.rgb];
+          state.lastOptimiseDeltas[sw.id] = chosen.dE;
+          appliedNotes.push(`${sw.code}: ΔE ${chosen.dE.toFixed(1)}`);
+        }
+      });
+
+      pendingOptimiseOptions = [];
+      document.getElementById('optimiseOptionsList').innerHTML = '';
+      document.getElementById('btnApplySelectedOpt').disabled = true;
+      document.getElementById('btnToggleBeforeAfter').disabled = false;
+      document.getElementById('btnRevertOptimise').disabled = false;
+      document.getElementById('optimiseLog').innerHTML =
+        `<span class="badge badge-pass">APPLIED</span> ${appliedNotes.join(' · ')}`;
+      showToast('Applied selected swatch optimisations');
+      renderAll();
+    }
+
+    function rollUnlockedSwatches() {
+      pushHistory();
+      const baseHue = Math.random() * 360;
+      state.swatches.forEach((sw, idx) => {
+        if (sw.locked) return;
+        const h = (baseHue + idx * 72) % 360;
+        const L = idx === 1 ? 92 : idx === 0 ? 14 : 52 + (Math.random() * 14 - 7);
+        const C = idx <= 1 ? 6 : 48 + Math.random() * 24;
+        sw.rgb = lchToSrgbClamped(L, C, h);
+      });
+      showToast('Rolled unlocked swatches');
+      renderAll();
+    }
+
+    function buildSwissSpecSvg() {
+      const W = 1200, H = 800;
+      const prof = CMYK_PROFILES[state.cmykProfile];
+      const totalRatio = state.swatches.reduce((a, s) => a + s.ratio, 0) || 1;
+
+      let ratioBarsSvg = '', rx = 48;
+      const barW = W - 96;
+      state.swatches.forEach((sw) => {
+        const w = (sw.ratio / totalRatio) * barW;
+        if (w > 1) {
+          ratioBarsSvg += `<rect x="${rx.toFixed(1)}" y="150" width="${w.toFixed(1)}" height="28" fill="${rgbToHex(...sw.rgb)}" />`;
+          rx += w;
+        }
+      });
+
+      const cols = Math.min(4, state.swatches.length), cardGap = 18;
+      const cardW = (barW - cardGap * (cols - 1)) / cols;
+      let cardsSvg = '';
+
+      state.swatches.forEach((sw, idx) => {
+        const col = idx % cols, row = Math.floor(idx / cols);
+        const x = 48 + col * (cardW + cardGap), y = 212 + row * 265;
+        const hex = rgbToHex(...sw.rgb);
+        const cmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+        const lab = rgbToLab(...sw.rgb).map((v) => Math.round(v));
+
+        cardsSvg += `
+          <g id="${sw.code}">
+            <rect x="${x}" y="${y}" width="${cardW}" height="245" fill="#EFEFEA" />
+            <rect x="${x}" y="${y}" width="${cardW}" height="118" fill="${hex}" />
+            <text x="${x + 14}" y="${y + 140}" font-family="monospace" font-size="10" fill="#86868A" letter-spacing="1">${sw.code} · ${sw.role.toUpperCase()} (${sw.ratio.toFixed(0)}%)</text>
+            <text x="${x + 14}" y="${y + 162}" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="16" fill="#0D0D0F">${sw.name}</text>
+            <text x="${x + 14}" y="${y + 186}" font-family="monospace" font-size="11" fill="#0D0D0F">HEX  ${hex}</text>
+            <text x="${x + 14}" y="${y + 203}" font-family="monospace" font-size="11" fill="#0D0D0F">RGB  ${sw.rgb.join(', ')}</text>
+            <text x="${x + 14}" y="${y + 220}" font-family="monospace" font-size="11" fill="#0D0D0F">CMYK ${cmyk.join(', ')}</text>
+            <text x="${x + 14}" y="${y + 237}" font-family="monospace" font-size="11" fill="#0D0D0F">LAB  ${lab.join(', ')}</text>
+          </g>
+        `;
+      });
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#FFFFFF" />
+  <g id="Header">
+    <rect x="48" y="36" width="48" height="6" fill="#FF3A1D" />
+    <line x1="48" y1="54" x2="${W - 48}" y2="54" stroke="#0D0D0F" stroke-width="1" />
+    <text x="48" y="76" font-family="monospace" font-size="11" fill="#86868A" letter-spacing="1.2">CHROMARATIO STUDIO // COLOUR SYSTEM SPEC SHEET</text>
+    <text x="${W - 48}" y="76" text-anchor="end" font-family="monospace" font-size="11" fill="#86868A" letter-spacing="1.2">${prof.name.toUpperCase()}</text>
+    <text x="48" y="122" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="34" fill="#0D0D0F">Palette &amp; Proportion Specification</text>
+  </g>
+  <g id="Proportion_Bar">
+    ${ratioBarsSvg}
+    <rect x="48" y="150" width="${barW}" height="28" fill="none" stroke="#0D0D0F" stroke-width="1" />
+  </g>
+  <g id="Swatches">${cardsSvg}</g>
+  <g id="Footer">
+    <line x1="48" y1="${H - 46}" x2="${W - 48}" y2="${H - 46}" stroke="#0D0D0F" stroke-width="1" />
+    <text x="48" y="${H - 26}" font-family="monospace" font-size="10" fill="#86868A">STANDARDS: CIE L*a*b* · ISO 12647-2 · ISO/IEC 40500 · APCA Lc</text>
+  </g>
+</svg>`;
+    }
+
+    function downloadFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildAseBuffer() {
+      const blocks = state.swatches.map((sw) => {
+        const name = sw.name || sw.code;
+        const nameChars = name.length + 1;
+        const blockLen = 2 + nameChars * 2 + 4 + 12 + 2;
+        const buf = new ArrayBuffer(6 + blockLen);
+        const dv = new DataView(buf);
+        dv.setUint16(0, 0x0001, false);
+        dv.setUint32(2, blockLen, false);
+        dv.setUint16(6, nameChars, false);
+        for (let i = 0; i < name.length; i++) dv.setUint16(8 + i * 2, name.charCodeAt(i), false);
+        dv.setUint16(8 + name.length * 2, 0, false);
+        let p = 8 + nameChars * 2;
+        dv.setUint8(p, 82); dv.setUint8(p + 1, 71); dv.setUint8(p + 2, 66); dv.setUint8(p + 3, 32); // 'RGB '
+        p += 4;
+        dv.setFloat32(p, sw.rgb[0] / 255, false);
+        dv.setFloat32(p + 4, sw.rgb[1] / 255, false);
+        dv.setFloat32(p + 8, sw.rgb[2] / 255, false);
+        p += 12;
+        dv.setUint16(p, 0, false);
+        return new Uint8Array(buf);
+      });
+      const totalLen = 12 + blocks.reduce((a, b) => a + b.byteLength, 0);
+      const out = new Uint8Array(totalLen);
+      const hdv = new DataView(out.buffer);
+      out[0] = 65; out[1] = 83; out[2] = 69; out[3] = 70; // 'ASEF'
+      hdv.setUint16(4, 1, false);
+      hdv.setUint16(6, 0, false);
+      hdv.setUint32(8, blocks.length, false);
+      let off = 12;
+      blocks.forEach((b) => { out.set(b, off); off += b.byteLength; });
+      return out.buffer;
+    }
+
+    function exportAse() {
+      const buf = buildAseBuffer();
+      downloadFile(new Blob([buf], { type: 'application/octet-stream' }), 'colour-palette.ase');
+      showToast('Exported Adobe .ASE swatch file');
+    }
+
+    function exportSvg() {
+      downloadFile(new Blob([buildSwissSpecSvg()], { type: 'image/svg+xml;charset=utf-8' }), 'colour-spec-sheet.svg');
+      showToast('Exported vector SVG spec sheet');
+    }
+
+    function exportPng() {
+      const img = new Image();
+      const svgStr = buildSwissSpecSvg();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2400; canvas.height = 1600;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((pngBlob) => {
+          if (pngBlob) { downloadFile(pngBlob, 'colour-spec-sheet-2x.png'); showToast('Exported 2x high-DPI PNG'); }
+        }, 'image/png');
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    }
+
+    function copyCssTokens() {
+      const lines = [':root {'];
+      state.swatches.forEach((sw) => {
+        const roleSlug = sw.role.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const nameSlug = sw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        lines.push(`  --color-${roleSlug}-${nameSlug}: ${rgbToHex(...sw.rgb)}; /* ${sw.role} · ${sw.ratio.toFixed(0)}% */`);
+      });
+      lines.push('}');
+      copyText(lines.join('\n'), 'CSS Tokens');
+    }
+
+    // Event Bindings
+    document.getElementById('cmykProfileSelect').addEventListener('change', (e) => { state.cmykProfile = e.target.value; renderAll(); });
+    document.getElementById('cvdSelect').addEventListener('change', (e) => { state.cvdMode = e.target.value; renderAll(); });
+    document.getElementById('roleSetSelect').addEventListener('change', (e) => {
+      pushHistory();
+      const prevSet = ROLE_SETS[state.roleSet] || ROLE_SETS.ui;
+      state.roleSet = e.target.value;
+      const nextSet = ROLE_SETS[state.roleSet] || ROLE_SETS.ui;
+      state.swatches.forEach((sw) => {
+        const idx = prevSet.indexOf(sw.role);
+        if (idx !== -1 && nextSet[idx]) sw.role = nextSet[idx];
+        else if (!nextSet.includes(sw.role)) sw.role = nextSet[0];
+      });
+      showToast(`Switched labels to ${state.roleSet === 'pub' ? 'Publication / Print' : 'UI / Digital'}`);
+      renderAll();
+    });
+
+    document.getElementById('btnViewSplit').addEventListener('click', () => {
+      state.splitPreview = true;
+      document.getElementById('btnViewSplit').classList.add('active');
+      document.getElementById('btnViewScreen').classList.remove('active');
+      renderSwatchGrid();
+    });
+
+    document.getElementById('btnViewScreen').addEventListener('click', () => {
+      state.splitPreview = false;
+      document.getElementById('btnViewScreen').classList.add('active');
+      document.getElementById('btnViewSplit').classList.remove('active');
+      renderSwatchGrid();
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.inspectorMode = btn.dataset.mode; renderInspector(); });
+    });
+
+    document.getElementById('inspNameInput').addEventListener('input', (e) => {
+      const sw = getSelectedSwatch();
+      if (sw) { sw.name = e.target.value; renderSwatchGrid(); renderRatios(); renderContrastMatrix(); }
+    });
+
+    document.getElementById('inspHexInput').addEventListener('change', (e) => {
+      const sw = getSelectedSwatch();
+      if (!sw || sw.locked) return;
+      const val = e.target.value.trim();
+      if (/^#?[0-9a-fA-F]{6}$/.test(val)) { pushHistory(); sw.rgb = hexToRgb(val); renderAll(); }
+    });
+
+    document.getElementById('btnApplyFinder').addEventListener('click', () => {
+      const sw = getSelectedSwatch();
+      const val = document.getElementById('finderHexInput').value.trim();
+      if (!sw || sw.locked) { showToast('Selected swatch is locked'); return; }
+      if (/^#?[0-9a-fA-F]{6}$/.test(val)) {
+        sw.rgb = hexToRgb(val);
+        showToast(`Applied ${rgbToHex(...sw.rgb)} to ${sw.code}`);
+        renderAll();
+      } else {
+        showToast('Enter a valid 6-digit hex');
+      }
+    });
+
+    document.getElementById('btnToggleLock').addEventListener('click', () => {
+      const sw = getSelectedSwatch();
+      if (sw) { sw.locked = !sw.locked; renderAll(); }
+    });
+
+    document.getElementById('btnDeleteSwatch').addEventListener('click', () => {
+      if (state.swatches.length <= 2) return;
+      pushHistory();
+      state.swatches = state.swatches.filter((s) => s.id !== state.selectedId);
+      state.selectedId = state.swatches[0].id;
+      renderAll();
+    });
+
+    document.getElementById('btnAddSwatch').addEventListener('click', () => {
+      if (state.swatches.length >= 8) { showToast('Maximum 8 swatches in deck'); return; }
+      pushHistory();
+      const code = `STEPH-0${nextId}`;
+      const rgb = lchToSrgbClamped(58, 52, (nextId * 67) % 360);
+      state.swatches.push({ id: nextId, code, name: `Accent ${nextId}`, rgb, role: 'secondary', ratio: 5, locked: false });
+      state.selectedId = nextId;
+      nextId++;
+      renderAll();
+    });
+
+    document.getElementById('btnGenerateHarmonies').addEventListener('click', () => {
+      const base = getSelectedSwatch();
+      const [L, C, h] = labToLch(...rgbToLab(...base.rgb));
+      const compRgb = lchToSrgbClamped(clamp(L > 50 ? L - 12 : L + 16, 20, 88), Math.max(C, 42), (h + 180) % 360);
+      const triadRgb = lchToSrgbClamped(clamp(L, 25, 82), Math.max(C, 38), (h + 120) % 360);
+      let updated = false;
+      const secSwatches = state.swatches.filter((s) => s.id !== base.id && !s.locked);
+      if (secSwatches.length) pushHistory();
+      if (secSwatches[0]) { secSwatches[0].rgb = compRgb; secSwatches[0].role = 'secondary'; updated = true; }
+      if (secSwatches[1]) { secSwatches[1].rgb = triadRgb; secSwatches[1].role = 'secondary'; updated = true; }
+      if (updated) { showToast(`Generated LCH harmonies from ${base.code}`); renderAll(); }
+      else { showToast('Unlock at least one secondary swatch'); }
+    });
+
+    document.getElementById('btnRollUnlocked').addEventListener('click', rollUnlockedSwatches);
+    document.getElementById('btnDockRoll').addEventListener('click', rollUnlockedSwatches);
+    document.getElementById('btnDockOptimise').addEventListener('click', () => {
+      runOptimiseMode();
+      const el = document.getElementById('optimiseOptionsList');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        rollUnlockedSwatches();
+      }
+    });
+
+    document.getElementById('musicalModeSelect').addEventListener('change', (e) => {
+      state.musicalMode = e.target.value;
+      renderMusicalWheel();
+    });
+    document.getElementById('btnLinkWheel').addEventListener('click', () => {
+      state.wheelLinked = !state.wheelLinked;
+      const b = document.getElementById('btnLinkWheel');
+      b.textContent = state.wheelLinked ? 'Linked' : 'Unlinked';
+      b.classList.toggle('active', state.wheelLinked);
+    });
+    document.getElementById('wheelGlobalLum').addEventListener('input', (e) => {
+      const targetL = Number(e.target.value);
+      document.getElementById('wheelLumLabel').textContent = `L* ${targetL}`;
+      state.swatches.forEach((sw) => {
+        if (sw.locked) return;
+        const [, C, h] = labToLch(...rgbToLab(...sw.rgb));
+        if (!['Background', 'Text Primary', 'Paper / Stock', 'Body Ink'].includes(sw.role)) {
+          sw.rgb = lchToSrgbClamped(targetL, C, h);
+        }
+      });
+      renderAll();
+    });
+    document.getElementById('btnApplyMusical').addEventListener('click', applyMusicalHarmony);
+    document.getElementById('btnAuditionChord').addEventListener('click', auditionMusicalChord);
+
+    document.querySelectorAll('[data-ratio]').forEach((btn) => {
+      btn.addEventListener('click', () => applyRatioPreset(btn.dataset.ratio));
+    });
+
+    document.getElementById('btnRunOptimise').addEventListener('click', runOptimiseMode);
+    document.getElementById('btnApplySelectedOpt').addEventListener('click', applySelectedOptimisations);
+
+    document.getElementById('btnToggleBeforeAfter').addEventListener('click', () => {
+      if (!state.snapshotBeforeOptimise) return;
+      const current = JSON.parse(JSON.stringify(state.swatches));
+      state.swatches = state.snapshotBeforeOptimise;
+      state.snapshotBeforeOptimise = current;
+      state.showingBefore = !state.showingBefore;
+      document.getElementById('btnToggleBeforeAfter').textContent = state.showingBefore ? 'Show Optimised' : 'Before / After';
+      renderAll();
+    });
+
+    document.getElementById('btnRevertOptimise').addEventListener('click', () => {
+      if (!state.snapshotBeforeOptimise) return;
+      if (!state.showingBefore) state.swatches = state.snapshotBeforeOptimise;
+      state.snapshotBeforeOptimise = null;
+      state.lastOptimiseDeltas = {};
+      document.getElementById('btnToggleBeforeAfter').disabled = true;
+      document.getElementById('btnRevertOptimise').disabled = true;
+      document.getElementById('optimiseLog').textContent = 'Reverted to pre-optimisation palette.';
+      renderAll();
+    });
+
+    document.getElementById('fgPairSelect').addEventListener('change', (e) => {
+      state.selectedPair.fgId = Number(e.target.value);
+      renderContrastMatrix();
+      renderTypeSpecimen();
+    });
+    document.getElementById('bgPairSelect').addEventListener('change', (e) => {
+      state.selectedPair.bgId = Number(e.target.value);
+      renderContrastMatrix();
+      renderTypeSpecimen();
+    });
+
+    document.getElementById('btnSwapPair').addEventListener('click', () => {
+      const tmp = state.selectedPair.fgId;
+      state.selectedPair.fgId = state.selectedPair.bgId;
+      state.selectedPair.bgId = tmp;
+      renderContrastMatrix();
+      renderTypeSpecimen();
+    });
+
+    document.getElementById('fgLightnessSlider').addEventListener('input', (e) => {
+      const fg = state.swatches.find((s) => s.id === state.selectedPair.fgId);
+      if (!fg || fg.locked) { showToast('FG swatch is locked'); return; }
+      const [, C, h] = labToLch(...rgbToLab(...fg.rgb));
+      fg.rgb = lchToSrgbClamped(Number(e.target.value), C, h);
+      renderAll();
+    });
+
+    document.getElementById('bgLightnessSlider').addEventListener('input', (e) => {
+      const bg = state.swatches.find((s) => s.id === state.selectedPair.bgId);
+      if (!bg || bg.locked) { showToast('BG swatch is locked'); return; }
+      const [, C, h] = labToLch(...rgbToLab(...bg.rgb));
+      bg.rgb = lchToSrgbClamped(Number(e.target.value), C, h);
+      renderAll();
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', performUndo);
+    document.getElementById('btnRedo').addEventListener('click', performRedo);
+    document.getElementById('btnDockUndo').addEventListener('click', performUndo);
+    document.getElementById('btnDockRedo').addEventListener('click', performRedo);
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        if (e.shiftKey) performRedo(); else performUndo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        performRedo();
+      }
+    });
+    document.getElementById('btnApplyMood').addEventListener('click', applyColorMood);
+    document.getElementById('btnExportAse').addEventListener('click', exportAse);
+    document.querySelectorAll('[data-audit-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.auditFilter = btn.dataset.auditFilter;
+        renderContrastMatrix();
+      });
+    });
+    document.getElementById('btnToggleAuditView').addEventListener('click', () => {
+      state.auditView = state.auditView === 'grid' ? 'matrix' : 'grid';
+      renderContrastMatrix();
+    });
+    document.querySelectorAll('[data-context-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.contextMode = btn.dataset.contextMode;
+        renderLiveContextStage();
+      });
+    });
+    document.getElementById('previewBgSelect').addEventListener('change', (e) => {
+      state.previewBgId = e.target.value;
+      renderLiveContextStage();
+    });
+    document.getElementById('btnShuffleContext').addEventListener('click', shuffleContextCombo);
+    document.getElementById('btnResetContextCombo').addEventListener('click', () => {
+      state.contextPermutation = null;
+      state.previewBgId = 'auto';
+      state.previewSlots = { bg: 'auto', surf: 'auto', txt: 'auto', muted: 'auto', acc: 'auto', plate: 'auto' };
+      if (state.autoShuffleTimer) {
+        clearInterval(state.autoShuffleTimer);
+        state.autoShuffleTimer = null;
+        const b = document.getElementById('btnAutoShuffle');
+        b.textContent = 'Auto-Shuffle: Off';
+        b.classList.remove('active');
+      }
+      renderLiveContextStage();
+    });
+    document.getElementById('btnAutoShuffle').addEventListener('click', () => {
+      const b = document.getElementById('btnAutoShuffle');
+      if (state.autoShuffleTimer) {
+        clearInterval(state.autoShuffleTimer);
+        state.autoShuffleTimer = null;
+        b.textContent = 'Auto-Shuffle: Off';
+        b.classList.remove('active');
+      } else {
+        shuffleContextCombo();
+        state.autoShuffleTimer = setInterval(shuffleContextCombo, 2800);
+        b.textContent = 'Auto-Shuffle: On';
+        b.classList.add('active');
+      }
+    });
+    document.getElementById('btnExportSvg').addEventListener('click', exportSvg);
+    document.getElementById('btnExportPng').addEventListener('click', exportPng);
+    document.getElementById('btnCopyCss').addEventListener('click', copyCssTokens);
+
+                  // =========================================================================
+    // LOAD FROM IMAGE (K-MEANS QUANTIZATION) & IMPORT ADOBE .ASE SWATCHES
+    // =========================================================================
+    function extractPaletteFromImage(file) {
+      try {
+        const reader = new FileReader();
+        reader.onerror = () => showToast('Failed to read image file');
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const maxDim = 120;
+              const scale = Math.min(1, maxDim / Math.max(img.width || 100, img.height || 100));
+              canvas.width = Math.max(1, Math.round((img.width || 100) * scale));
+              canvas.height = Math.max(1, Math.round((img.height || 100) * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+            const pixels = [];
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] < 128) continue;
+              pixels.push([data[i], data[i + 1], data[i + 2]]);
+            }
+            if (!pixels.length) { showToast('No opaque pixels found in image'); return; }
+
+            const k = Math.min(5, state.swatches.length || 4);
+            let centroids = [];
+            for (let c = 0; c < k; c++) {
+              centroids.push([...pixels[Math.floor((c * pixels.length) / k)]]);
+            }
+
+            for (let iter = 0; iter < 10; iter++) {
+              const sums = Array.from({ length: k }, () => [0, 0, 0, 0]);
+              for (let pIdx = 0; pIdx < pixels.length; pIdx++) {
+                const px = pixels[pIdx];
+                let best = 0, bestDist = Infinity;
+                for (let c = 0; c < k; c++) {
+                  const dr = px[0] - centroids[c][0];
+                  const dg = px[1] - centroids[c][1];
+                  const db = px[2] - centroids[c][2];
+                  const d = dr * dr + dg * dg + db * db;
+                  if (d < bestDist) { bestDist = d; best = c; }
+                }
+                sums[best][0] += px[0];
+                sums[best][1] += px[1];
+                sums[best][2] += px[2];
+                sums[best][3] += 1;
+              }
+              for (let c = 0; c < k; c++) {
+                if (sums[c][3] > 0) {
+                  centroids[c] = [
+                    Math.round(sums[c][0] / sums[c][3]),
+                    Math.round(sums[c][1] / sums[c][3]),
+                    Math.round(sums[c][2] / sums[c][3])
+                  ];
+                }
+              }
+            }
+
+            centroids.sort((a, b) => wcagLuminance(a) - wcagLuminance(b));
+            centroids.forEach((rgb, idx) => {
+              if (state.swatches[idx] && !state.swatches[idx].locked) {
+                state.swatches[idx].rgb = rgb;
+                state.swatches[idx].name = `Img Sample ${idx + 1}`;
+              }
+            });
+            showToast(`Extracted ${centroids.length} swatches from ${file.name}`);
+                  } catch (err) {
+            showToast('Could not read image pixels');
+          }
+          };
+          img.onerror = () => showToast('Unsupported or corrupt image file');
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      } catch (e) {
+        showToast('Image load failed');
+      }
+    }
+
+    function parseAseFile(buffer) {
+      try {
+      const view = new DataView(buffer);
+      const sig = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+      if (sig !== 'ASEF') { showToast('Invalid .ASE file signature'); return; }
+
+      const blockCount = view.getUint32(8, false);
+      let offset = 12;
+      const parsed = [];
+
+      for (let i = 0; i < blockCount && offset + 6 <= view.byteLength; i++) {
+        const blockType = view.getUint16(offset, false);
+        const blockLen = view.getUint32(offset + 2, false);
+        offset += 6;
+        const blockEnd = offset + blockLen;
+
+        if (blockType === 0x0001 && blockEnd <= view.byteLength) {
+          let pos = offset;
+          const nameLen = view.getUint16(pos, false);
+          pos += 2;
+          let name = '';
+          for (let c = 0; c < nameLen; c++) {
+            const code = view.getUint16(pos + c * 2, false);
+            if (code !== 0) name += String.fromCharCode(code);
+          }
+          pos += nameLen * 2;
+
+          const model = String.fromCharCode(
+            view.getUint8(pos), view.getUint8(pos + 1), view.getUint8(pos + 2), view.getUint8(pos + 3)
+          );
+          pos += 4;
+
+          let rgb = null;
+          if (model === 'RGB ') {
+            const r = Math.round(clamp(view.getFloat32(pos, false) * 255, 0, 255));
+            const g = Math.round(clamp(view.getFloat32(pos + 4, false) * 255, 0, 255));
+            const b = Math.round(clamp(view.getFloat32(pos + 8, false) * 255, 0, 255));
+            rgb = [r, g, b];
+          } else if (model === 'CMYK') {
+            const c = view.getFloat32(pos, false) * 100;
+            const m = view.getFloat32(pos + 4, false) * 100;
+            const y = view.getFloat32(pos + 8, false) * 100;
+            const k = view.getFloat32(pos + 12, false) * 100;
+            rgb = cmykToNaiveRgb(c, m, y, k);
+          } else if (model === 'LAB ') {
+            let L = view.getFloat32(pos, false);
+            if (L >= 0 && L <= 1.0) L *= 100;
+            const a = view.getFloat32(pos + 4, false);
+            const b = view.getFloat32(pos + 8, false);
+            const [, C, h] = labToLch(L, a, b);
+            rgb = lchToSrgbClamped(L, C, h);
+          } else if (model === 'Gray') {
+            const g = Math.round(clamp(view.getFloat32(pos, false) * 255, 0, 255));
+            rgb = [g, g, g];
+          }
+
+          if (rgb) {
+            parsed.push({ name: name.trim() || `ASE ${parsed.length + 1}`, rgb });
+          }
+        }
+        offset = blockEnd;
+      }
+
+      if (!parsed.length) {
+        showToast('No colour entries found in .ASE');
+        return;
+      }
+
+      const incoming = parsed.slice(0, 8);
+      incoming.forEach((item, idx) => {
+        if (state.swatches[idx]) {
+          if (!state.swatches[idx].locked) {
+            state.swatches[idx].rgb = item.rgb;
+            state.swatches[idx].name = item.name;
+          }
+        } else {
+          state.swatches.push({
+            id: nextId,
+            code: `STEPH-0${nextId}`,
+            name: item.name,
+            rgb: item.rgb,
+            role: idx < 2 ? 'primary' : 'secondary',
+            ratio: 5,
+            locked: false
+          });
+          nextId++;
+        }
+      });
+      showToast(`Imported ${incoming.length} swatches from .ASE`);
+        } catch (err) {
+        showToast('Could not parse .ASE file: ' + (err && err.message ? err.message : 'unknown error'));
+      }
+    }
+
+    function handleUploadedFile(file) {
+      if (!file) return;
+      const name = (file.name || '').toLowerCase();
+      if (name.endsWith('.ase')) {
+        const reader = new FileReader();
+        reader.onload = (ev) => parseAseFile(ev.target.result);
+        reader.onerror = () => showToast('Failed to read .ASE file');
+        reader.readAsArrayBuffer(file);
+      } else if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|gif)$/i.test(name)) {
+        extractPaletteFromImage(file);
+      } else {
+        showToast('Please choose an image or .ASE file');
+      }
+    }
+
+    document.getElementById('importImageInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleUploadedFile(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('importAseInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleUploadedFile(file);
+      e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('dropZone');
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.style.borderColor = '#1D3BFF';
+        dropZone.style.color = '#0D0D0F';
+      });
+    });
+    ['dragleave', 'drop'].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.style.borderColor = '#86868A';
+        dropZone.style.color = '#86868A';
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleUploadedFile(file);
+    });
+
+
+    function parseHexStringOrUrl(raw) {
+      if (!raw) return;
+      const matches = [];
+      const re = /(?:^|[^0-9a-fA-F])#?([0-9a-fA-F]{6})(?=[^0-9a-fA-F]|$)/g;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        matches.push('#' + m[1].toUpperCase());
+      }
+      if (!matches.length) {
+        showToast('No 6-digit hex codes found');
+        return;
+      }
+      const unique = [...new Set(matches)].slice(0, 8);
+      unique.forEach((hex, idx) => {
+        if (state.swatches[idx]) {
+          if (!state.swatches[idx].locked) {
+            state.swatches[idx].rgb = hexToRgb(hex);
+            state.swatches[idx].name = `Imported ${idx + 1}`;
+          }
+        } else {
+          state.swatches.push({
+            id: nextId,
+            code: `STEPH-0${nextId}`,
+            name: `Imported ${idx + 1}`,
+            rgb: hexToRgb(hex),
+            role: idx < 2 ? 'primary' : 'secondary',
+            ratio: 5,
+            locked: false
+          });
+          nextId++;
+        }
+      });
+      showToast(`Imported ${unique.length} colours`);
+      renderAll();
+    }
+
+    document.getElementById('btnParsePalette').addEventListener('click', () => {
+      parseHexStringOrUrl(document.getElementById('pastePaletteInput').value);
+    });
+
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            extractPaletteFromImage(blob);
+            return;
+          }
+        }
+      }
+      if (!['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        const text = e.clipboardData.getData('text/plain');
+        if (text && /[0-9a-fA-F]{6}/.test(text)) {
+          parseHexStringOrUrl(text);
+        }
+      }
+    });
+
+
+    // =========================================================================
+    // CLIENT PRESENTATION REPORT (A4 LANDSCAPE AGENCY BOARD)
+    // =========================================================================
+    function renderClientReport() {
+      const sheet = document.getElementById('a4ReportSheet');
+      if (!sheet) return;
+      const title = (document.getElementById('reportProjectTitle') && document.getElementById('reportProjectTitle').value) || 'Brand Colour Architecture';
+      const prof = CMYK_PROFILES[state.cmykProfile];
+      const totalRatio = state.swatches.reduce((a, x) => a + x.ratio, 0) || 1;
+      const mode = MUSICAL_MODES[state.musicalMode] || MUSICAL_MODES.triad;
+      const today = new Date().toLocaleDateString('en-AU', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      const { bgSw, surfSw, txtSw, mutedSw, accSw, plateSw, bgSim, surfSim, txtSim, mutedSim, accSim, plateSim, totalScore } = getResolvedPreviewSlots();
+      const scoreTier = totalScore >= 85 ? 'EXCELLENT' : totalScore >= 70 ? 'GOOD' : totalScore >= 50 ? 'FAIR' : 'POOR';
+      const scoreBg = totalScore >= 70 ? '#00A86B' : totalScore >= 50 ? '#FFC400' : '#FF3A1D';
+      const scoreFg = totalScore >= 70 || totalScore < 50 ? '#FFFFFF' : '#0D0D0F';
+
+      let printSafeCount = 0;
+      const cardsHtml = state.swatches.map((sw) => {
+        const dispRgb = simulateCvd(sw.rgb, state.cvdMode);
+        const hex = rgbToHex(...sw.rgb);
+        const dispHex = rgbToHex(...dispRgb);
+        const cmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+        const softRgb = simulateCvd(cmykToSoftProofRgb(...cmyk, state.cmykProfile), state.cvdMode);
+        const softHex = rgbToHex(...softRgb);
+        const lab = rgbToLab(...sw.rgb).map((v) => Math.round(v));
+        const dE = deltaE2000(rgbToLab(...sw.rgb), rgbToLab(...cmykToSoftProofRgb(...cmyk, state.cmykProfile)));
+        if (dE <= 4.5) printSafeCount++;
+        const inkRef = findClosestInkRef(sw.rgb);
+        const chipBg = state.splitPreview
+          ? `<div style="position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr;"><div style="background:${dispHex};"></div><div style="background:${softHex};"></div></div>`
+          : `<div style="position:absolute; inset:0; background:${dispHex};"></div>`;
+
+        return `
+          <div style="border:1px solid #D8D8D2; border-radius:4px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; min-width:0;">
+            <div style="height:88px; position:relative; display:flex; align-items:flex-end; justify-content:space-between; padding:6px;">
+              ${chipBg}
+              <span style="position:relative; z-index:2; background:rgba(13,13,15,0.85); color:#FFFFFF; font-family:var(--font-mono); font-size:8.5px; padding:1px 5px; border-radius:2px;">${((sw.ratio / totalRatio) * 100).toFixed(0)}%</span>
+              <span style="position:relative; z-index:2; background:${dE > 4.5 ? '#FFC400' : '#00A86B'}; color:${dE > 4.5 ? '#0D0D0F' : '#FFFFFF'}; font-family:var(--font-mono); font-size:8px; font-weight:700; padding:1px 5px; border-radius:2px;">${dE > 4.5 ? 'ΔE ' + dE.toFixed(1) : 'PRINT OK'}</span>
+            </div>
+            <div style="padding:9px 10px; font-family:var(--font-mono); font-size:9px; line-height:1.4;">
+              <div style="font-family:var(--font-display); font-weight:700; font-size:15px; color:#0D0D0F; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sw.name}</div>
+              <div style="font-weight:600; color:#0D0D0F;">${sw.code} · ${hex}</div>
+              <div style="color:#5C5C62; text-transform:uppercase; font-size:8px; margin-bottom:4px;">${sw.role} · ${inkRef.ref.code}</div>
+              <div style="border-top:1px solid #ECECE6; padding-top:3px;">RGB ${sw.rgb.join(' · ')}</div>
+              <div>CMYK ${cmyk.join(' · ')}</div>
+              <div>L*a*b* ${lab.join(' · ')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const bgHex = rgbToHex(...bgSim), surfHex = rgbToHex(...surfSim), txtHex = rgbToHex(...txtSim);
+      const mutedHex = rgbToHex(...mutedSim), accHex = rgbToHex(...accSim), plateHex = rgbToHex(...plateSim);
+      const bestTextOn = (rgb) => Math.abs(apcaContrast([13,13,15], rgb)) > Math.abs(apcaContrast([255,255,255], rgb)) ? '#0D0D0F' : '#FFFFFF';
+      const accTxt = bestTextOn(accSim), plateTxt = bestTextOn(plateSim);
+      const surfTxt = wcagContrast(txtSim, surfSim) >= 3.0 ? txtHex : bestTextOn(surfSim);
+
+      // Contrast examples (AA & AAA pairs with scores)
+      const pairs = [];
+      state.swatches.forEach((fg) => {
+        state.swatches.forEach((bg) => {
+          if (fg.id === bg.id) return;
+          const fgS = simulateCvd(fg.rgb, state.cvdMode);
+          const bgS = simulateCvd(bg.rgb, state.cvdMode);
+          const wcag = wcagContrast(fgS, bgS);
+          const lc = Math.abs(apcaContrast(fgS, bgS));
+          pairs.push({ fg, bg, fgS, bgS, wcag, lc });
+        });
+      });
+      pairs.sort((a, b) => b.wcag - a.wcag);
+
+      const contrastExamplesHtml = pairs.slice(0, 5).map((pr) => {
+        const isAAA = pr.wcag >= 7.0 && pr.lc >= 90;
+        const isAA = pr.wcag >= 4.5 && pr.lc >= 60;
+        const isUI = pr.wcag >= 3.0;
+        const badge = isAAA ? 'AAA 1.4.6' : isAA ? 'AA 1.4.3' : isUI ? 'UI 1.4.11' : 'FAIL';
+        const bBg = isAA ? '#00A86B' : isUI ? '#FFC400' : '#FF3A1D';
+        const bFg = isAA || !isUI ? '#FFFFFF' : '#0D0D0F';
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px; background:#FFFFFF; border:1px solid #D8D8D2; border-radius:3px; font-family:var(--font-mono); font-size:9px;">
+            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+              <span style="padding:2px 7px; background:${rgbToHex(...pr.bgS)}; color:${rgbToHex(...pr.fgS)}; border:1px solid #D4D4CE; font-family:var(--font-display); font-weight:700; font-size:12px; border-radius:2px;">Aa</span>
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${pr.fg.name} (${pr.fg.role}) on ${pr.bg.name}</span>
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+              <strong>${pr.wcag.toFixed(2)}:1</strong> · Lc ${pr.lc.toFixed(0)}
+              <span style="background:${bBg}; color:${bFg}; padding:1px 5px; font-size:8px; font-weight:700; border-radius:2px;">${badge}</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      sheet.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1.5px solid #0D0D0F; padding-bottom:8px; margin-bottom:10px; gap:12px;">
+            <div>
+              <div style="width:42px; height:4px; background:${accHex}; margin-bottom:5px;"></div>
+              <div style="font-family:var(--font-mono); font-size:9px; letter-spacing:0.06em; text-transform:uppercase; color:#5C5C62;">${state.roleSet === 'pub' ? 'PUBLICATION / PRINT' : 'UI / DIGITAL'} SPECIFICATION · ${prof.name} · CVD: ${state.cvdMode.toUpperCase()}</div>
+              <div style="font-family:var(--font-display); font-weight:700; font-size:21px; line-height:1.08; letter-spacing:-0.02em; margin-top:2px;">${title}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="background:${scoreBg}; color:${scoreFg}; padding:6px 12px; border-radius:4px; font-family:var(--font-mono); text-align:right;">
+                <div style="font-size:8px; letter-spacing:0.06em;">VISIBILITY SCORE</div>
+                <div style="font-size:15px; font-weight:700;">${totalScore} / 100 · ${scoreTier}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(${Math.min(state.swatches.length, 6)}, minmax(0, 1fr)); gap:10px; margin-bottom:12px;">
+            ${cardsHtml}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1.1fr; gap:12px; align-items:stretch;">
+          <!-- Side-by-Side Website Preview -->
+          <div style="background:${bgHex}; color:${txtHex}; border:1px solid #0D0D0F; border-radius:4px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(13,13,15,0.2); padding-bottom:5px;">
+              <span style="font-family:var(--font-mono); font-size:8.5px; font-weight:700;">WEBSITE UI PREVIEW</span>
+              <span style="background:${accHex}; color:${accTxt}; padding:2px 6px; font-family:var(--font-mono); font-size:8px; border-radius:2px;">CTA</span>
+            </div>
+            <div>
+              <div style="font-family:var(--font-display); font-weight:700; font-size:17px; line-height:1.1;">Hero Headline</div>
+              <div style="font-size:10.5px; line-height:1.35; margin-top:4px; color:${mutedHex};">Subcopy on ${bgSw.name} (${wcagContrast(txtSim, bgSim).toFixed(1)}:1).</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <div style="background:${surfHex}; color:${surfTxt}; padding:6px; border:1px solid rgba(13,13,15,0.16); border-radius:3px; font-size:8.5px;"><strong>${surfSw.name}</strong><br>Surface</div>
+              <div style="background:${plateHex}; color:${plateTxt}; padding:6px; border-radius:3px; font-size:8.5px;"><strong>${plateSw.name}</strong><br>Feature</div>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Publication Spread Preview -->
+          <div style="background:${bgHex}; color:${txtHex}; border:1px solid #0D0D0F; border-radius:4px; padding:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="border-right:1px solid rgba(13,13,15,0.22); padding-right:8px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="width:28px; height:4px; background:${accHex}; margin-bottom:5px;"></div>
+                <div style="font-family:var(--font-display); font-weight:700; font-size:17px; line-height:1.02;">Editorial Spread</div>
+              </div>
+              <div style="background:${plateHex}; color:${plateTxt}; padding:8px; border-radius:2px; font-family:var(--font-mono); font-size:8.5px;">SPOT PLATE</div>
+              <div style="font-family:var(--font-serif); font-style:italic; font-size:11px; color:${accHex};">“Pull quote accent.”</div>
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="font-size:9.5px; line-height:1.4;">Body column on ${bgSw.name} stock with ${txtSw.name} ink.</div>
+              <div style="background:${surfHex}; color:${surfTxt}; padding:6px; border-left:3px solid ${accHex}; font-size:8.5px;">Sidebar tint panel</div>
+              <div style="font-family:var(--font-mono); font-size:8px; color:${mutedHex};">FOLIO · ${today}</div>
+            </div>
+          </div>
+
+          <!-- AA & AAA Contrast Examples with Scores -->
+          <div style="background:#F4F4F0; border-radius:4px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:5px;">
+            <div style="font-family:var(--font-mono); font-size:8.5px; letter-spacing:0.06em; text-transform:uppercase; font-weight:600;">AA / AAA CONTRAST EXAMPLES &amp; SCORES</div>
+            <div style="display:flex; flex-direction:column; gap:4px;">${contrastExamplesHtml}</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; border-top:1px solid #0D0D0F; padding-top:7px; margin-top:10px; font-family:var(--font-mono); font-size:8.5px; letter-spacing:0.05em; text-transform:uppercase; color:#5C5C62;">
+          <span>RATIO: ${state.ratioPreset.toUpperCase()} · HARMONY: ${mode.label.toUpperCase()} · ${printSafeCount}/${state.swatches.length} PRINT SAFE</span>
+          <span>A4 LANDSCAPE (297 × 210 MM) · PAGE 01 / 01</span>
+        </div>
+      `;
+    }
+
+    function openClientReport() {
+      renderClientReport();
+      document.getElementById('reportModal').classList.add('open');
+    }
+
+    function closeClientReport() {
+      document.getElementById('reportModal').classList.remove('open');
+    }
+
+    function renderA4ReportToCanvas(W, H) {
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const sc = W / 1190; // base 1190 x 842 coordinate space (A4 landscape ratio)
+      ctx.scale(sc, sc);
+
+      const title = (document.getElementById('reportProjectTitle') && document.getElementById('reportProjectTitle').value) || 'Brand Colour Architecture';
+      const prof = CMYK_PROFILES[state.cmykProfile];
+      const totalRatio = state.swatches.reduce((a, x) => a + x.ratio, 0) || 1;
+      const mode = MUSICAL_MODES[state.musicalMode] || MUSICAL_MODES.triad;
+      const today = new Date().toLocaleDateString('en-AU', { year: 'numeric', month: 'short', day: 'numeric' });
+      const { bgSw, surfSw, txtSw, mutedSw, accSw, plateSw, bgSim, surfSim, txtSim, mutedSim, accSim, plateSim, totalScore } = getResolvedPreviewSlots();
+
+      // White A4 Canvas
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 1190, 842);
+
+      // Header Accent Bar & Rule
+      ctx.fillStyle = rgbToHex(...accSim);
+      ctx.fillRect(42, 32, 48, 5);
+      ctx.fillStyle = '#5C5C62';
+      ctx.font = '500 10px monospace';
+      ctx.fillText(`${state.roleSet === 'pub' ? 'PUBLICATION / PRINT' : 'UI / DIGITAL'} SPECIFICATION · ${prof.name.toUpperCase()} · CVD: ${state.cvdMode.toUpperCase()}`, 42, 54);
+      ctx.fillStyle = '#0D0D0F';
+      ctx.font = '700 26px Helvetica, Arial, sans-serif';
+      ctx.fillText(title.slice(0, 62), 42, 84);
+
+      // Visibility Score Badge
+      const scoreTier = totalScore >= 85 ? 'EXCELLENT' : totalScore >= 70 ? 'GOOD' : totalScore >= 50 ? 'FAIR' : 'POOR';
+      const scoreBg = totalScore >= 70 ? '#00A86B' : totalScore >= 50 ? '#FFC400' : '#FF3A1D';
+      const scoreFg = totalScore >= 70 || totalScore < 50 ? '#FFFFFF' : '#0D0D0F';
+      ctx.fillStyle = scoreBg;
+      ctx.fillRect(960, 40, 188, 48);
+      ctx.fillStyle = scoreFg;
+      ctx.font = '500 9px monospace';
+      ctx.fillText('VISIBILITY SCORE', 974, 57);
+      ctx.font = '700 16px monospace';
+      ctx.fillText(`${totalScore} / 100 · ${scoreTier}`, 974, 78);
+
+      ctx.strokeStyle = '#0D0D0F';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(42, 100); ctx.lineTo(1148, 100); ctx.stroke();
+
+      // Swatch Cards Row
+      const n = Math.min(state.swatches.length, 6);
+      const gap = 12;
+      const cardW = (1106 - gap * (n - 1)) / n;
+      let printSafeCount = 0;
+      state.swatches.slice(0, 6).forEach((sw, idx) => {
+        const x = 42 + idx * (cardW + gap);
+        const y = 116;
+        const dispHex = rgbToHex(...simulateCvd(sw.rgb, state.cvdMode));
+        const cmyk = rgbToCmyk(...sw.rgb, state.cmykProfile);
+        const softHex = rgbToHex(...simulateCvd(cmykToSoftProofRgb(...cmyk, state.cmykProfile), state.cvdMode));
+        const lab = rgbToLab(...sw.rgb).map((v) => Math.round(v));
+        const dE = deltaE2000(rgbToLab(...sw.rgb), rgbToLab(...cmykToSoftProofRgb(...cmyk, state.cmykProfile)));
+        if (dE <= 4.5) printSafeCount++;
+        const inkRef = findClosestInkRef(sw.rgb);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x, y, cardW, 250);
+        ctx.strokeStyle = '#D4D4CE';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, cardW, 250);
+
+        if (state.splitPreview) {
+          ctx.fillStyle = dispHex; ctx.fillRect(x, y, cardW / 2, 112);
+          ctx.fillStyle = softHex; ctx.fillRect(x + cardW / 2, y, cardW / 2, 112);
+        } else {
+          ctx.fillStyle = dispHex; ctx.fillRect(x, y, cardW, 112);
+        }
+
+        // Ratio & Gamut pills on chip
+        ctx.fillStyle = 'rgba(13,13,15,0.85)';
+        ctx.fillRect(x + 8, y + 86, 36, 18);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 9px monospace';
+        ctx.fillText(`${((sw.ratio / totalRatio) * 100).toFixed(0)}%`, x + 14, y + 98);
+
+        ctx.fillStyle = dE > 4.5 ? '#FFC400' : '#00A86B';
+        ctx.fillRect(x + cardW - 64, y + 86, 56, 18);
+        ctx.fillStyle = dE > 4.5 ? '#0D0D0F' : '#FFFFFF';
+        ctx.fillText(dE > 4.5 ? `ΔE ${dE.toFixed(1)}` : 'PRINT OK', x + cardW - 60, y + 98);
+
+        // Text Specs
+        ctx.fillStyle = '#0D0D0F';
+        ctx.font = '700 15px Helvetica, Arial, sans-serif';
+        ctx.fillText(sw.name.slice(0, 18), x + 10, y + 136);
+        ctx.font = '600 10.5px monospace';
+        ctx.fillText(`${sw.code} · ${rgbToHex(...sw.rgb)}`, x + 10, y + 154);
+        ctx.fillStyle = '#5C5C62';
+        ctx.font = '500 9px monospace';
+        ctx.fillText(`${sw.role.toUpperCase()} · ${inkRef.ref.code}`, x + 10, y + 170);
+
+        ctx.strokeStyle = '#ECECE6';
+        ctx.beginPath(); ctx.moveTo(x + 10, y + 180); ctx.lineTo(x + cardW - 10, y + 180); ctx.stroke();
+
+        ctx.fillStyle = '#0D0D0F';
+        ctx.font = '400 10px monospace';
+        ctx.fillText(`RGB  ${sw.rgb.join(' · ')}`, x + 10, y + 198);
+        ctx.fillText(`CMYK ${cmyk.join(' · ')}`, x + 10, y + 216);
+        ctx.fillText(`LAB  ${lab.join(' · ')}`, x + 10, y + 234);
+      });
+
+      // Lower 3-Column Section (y = 390, h = 390)
+      const ly = 392, lh = 385, colW = 356;
+      const bgHex = rgbToHex(...bgSim), surfHex = rgbToHex(...surfSim), txtHex = rgbToHex(...txtSim);
+      const mutedHex = rgbToHex(...mutedSim), accHex = rgbToHex(...accSim), plateHex = rgbToHex(...plateSim);
+      const bestTextOn = (rgb) => Math.abs(apcaContrast([13,13,15], rgb)) > Math.abs(apcaContrast([255,255,255], rgb)) ? '#0D0D0F' : '#FFFFFF';
+      const accTxt = bestTextOn(accSim), plateTxt = bestTextOn(plateSim);
+      const surfTxt = wcagContrast(txtSim, surfSim) >= 3.0 ? txtHex : bestTextOn(surfSim);
+
+      // Col 1: Website UI Preview
+      const c1x = 42;
+      ctx.fillStyle = bgHex; ctx.fillRect(c1x, ly, colW, lh);
+      ctx.strokeStyle = '#0D0D0F'; ctx.strokeRect(c1x, ly, colW, lh);
+      ctx.fillStyle = txtHex; ctx.font = '700 10px monospace';
+      ctx.fillText('WEBSITE UI PREVIEW', c1x + 16, ly + 26);
+      ctx.fillStyle = accHex; ctx.fillRect(c1x + colW - 60, ly + 14, 44, 18);
+      ctx.fillStyle = accTxt; ctx.font = '700 9px monospace';
+      ctx.fillText('CTA', c1x + colW - 47, ly + 26);
+
+      ctx.fillStyle = txtHex; ctx.font = '700 22px Helvetica, Arial, sans-serif';
+      ctx.fillText('Hero Display Title', c1x + 16, ly + 74);
+      ctx.fillStyle = mutedHex; ctx.font = '400 12px Helvetica, Arial, sans-serif';
+      ctx.fillText(`Body copy on ${bgSw.name} (${wcagContrast(txtSim, bgSim).toFixed(1)}:1)`, c1x + 16, ly + 98);
+
+      ctx.fillStyle = surfHex; ctx.fillRect(c1x + 16, ly + 130, 154, 110);
+      ctx.strokeStyle = 'rgba(13,13,15,0.2)'; ctx.strokeRect(c1x + 16, ly + 130, 154, 110);
+      ctx.fillStyle = surfTxt; ctx.font = '700 12px Helvetica, Arial, sans-serif';
+      ctx.fillText(surfSw.name, c1x + 26, ly + 158);
+      ctx.font = '400 10px monospace'; ctx.fillText('SURFACE CARD', c1x + 26, ly + 178);
+
+      ctx.fillStyle = plateHex; ctx.fillRect(c1x + 184, ly + 130, 156, 110);
+      ctx.fillStyle = plateTxt; ctx.font = '700 12px Helvetica, Arial, sans-serif';
+      ctx.fillText(plateSw.name, c1x + 194, ly + 158);
+      ctx.font = '400 10px monospace'; ctx.fillText('FEATURE PLATE', c1x + 194, ly + 178);
+
+      // Col 2: Publication Spread Preview
+      const c2x = 42 + colW + 19;
+      ctx.fillStyle = bgHex; ctx.fillRect(c2x, ly, colW, lh);
+      ctx.strokeStyle = '#0D0D0F'; ctx.strokeRect(c2x, ly, colW, lh);
+      ctx.strokeStyle = 'rgba(13,13,15,0.22)';
+      ctx.beginPath(); ctx.moveTo(c2x + colW / 2, ly + 14); ctx.lineTo(c2x + colW / 2, ly + lh - 14); ctx.stroke();
+
+      ctx.fillStyle = accHex; ctx.fillRect(c2x + 16, ly + 22, 34, 5);
+      ctx.fillStyle = txtHex; ctx.font = '700 20px Helvetica, Arial, sans-serif';
+      ctx.fillText('Editorial', c2x + 16, ly + 56);
+      ctx.fillText('Spread', c2x + 16, ly + 78);
+      ctx.fillStyle = plateHex; ctx.fillRect(c2x + 16, ly + 106, 140, 88);
+      ctx.fillStyle = plateTxt; ctx.font = '600 10px monospace';
+      ctx.fillText('SPOT PLATE', c2x + 26, ly + 130);
+      ctx.fillStyle = accHex; ctx.font = 'italic 13px Georgia, serif';
+      ctx.fillText('“Pull quote accent.”', c2x + 16, ly + 228);
+
+      ctx.fillStyle = txtHex; ctx.font = '400 11px Helvetica, Arial, sans-serif';
+      ctx.fillText(`Body ink: ${txtSw.name}`, c2x + colW / 2 + 14, ly + 52);
+      ctx.fillText(`Stock: ${bgSw.name}`, c2x + colW / 2 + 14, ly + 70);
+      ctx.fillStyle = surfHex; ctx.fillRect(c2x + colW / 2 + 14, ly + 106, 146, 88);
+      ctx.fillStyle = accHex; ctx.fillRect(c2x + colW / 2 + 14, ly + 106, 4, 88);
+      ctx.fillStyle = surfTxt; ctx.font = '600 10px monospace';
+      ctx.fillText('TINT SIDEBAR', c2x + colW / 2 + 26, ly + 130);
+      ctx.fillStyle = mutedHex; ctx.font = '400 9.5px monospace';
+      ctx.fillText(`FOLIO · ${today}`, c2x + colW / 2 + 14, ly + 228);
+
+      // Col 3: AA / AAA Contrast Examples & Scores
+      const c3x = 42 + (colW + 19) * 2;
+      ctx.fillStyle = '#F4F4F0'; ctx.fillRect(c3x, ly, colW, lh);
+      ctx.fillStyle = '#0D0D0F'; ctx.font = '600 10px monospace';
+      ctx.fillText('AA / AAA CONTRAST EXAMPLES & SCORES', c3x + 14, ly + 26);
+
+      const pairs = [];
+      state.swatches.forEach((fg) => {
+        state.swatches.forEach((bg) => {
+          if (fg.id === bg.id) return;
+          const fgS = simulateCvd(fg.rgb, state.cvdMode), bgS = simulateCvd(bg.rgb, state.cvdMode);
+          pairs.push({ fg, bg, fgS, bgS, wcag: wcagContrast(fgS, bgS), lc: Math.abs(apcaContrast(fgS, bgS)) });
+        });
+      });
+      pairs.sort((a, b) => b.wcag - a.wcag);
+
+      pairs.slice(0, 6).forEach((pr, idx) => {
+        const py = ly + 42 + idx * 54;
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(c3x + 14, py, colW - 28, 44);
+        ctx.strokeStyle = '#D8D8D2'; ctx.strokeRect(c3x + 14, py, colW - 28, 44);
+
+        ctx.fillStyle = rgbToHex(...pr.bgS); ctx.fillRect(c3x + 22, py + 8, 36, 28);
+        ctx.fillStyle = rgbToHex(...pr.fgS); ctx.font = '700 14px Helvetica, Arial, sans-serif';
+        ctx.fillText('Aa', c3x + 30, py + 27);
+
+        ctx.fillStyle = '#0D0D0F'; ctx.font = '600 10px monospace';
+        ctx.fillText(`${pr.fg.name} on ${pr.bg.name}`.slice(0, 26), c3x + 68, py + 20);
+        ctx.fillStyle = '#5C5C62'; ctx.font = '400 9.5px monospace';
+        ctx.fillText(`${pr.wcag.toFixed(2)}:1 · Lc ${pr.lc.toFixed(0)}`, c3x + 68, py + 34);
+
+        const isAAA = pr.wcag >= 7.0 && pr.lc >= 90, isAA = pr.wcag >= 4.5 && pr.lc >= 60, isUI = pr.wcag >= 3.0;
+        ctx.fillStyle = isAA ? '#00A86B' : isUI ? '#FFC400' : '#FF3A1D';
+        ctx.fillRect(c3x + colW - 76, py + 12, 54, 20);
+        ctx.fillStyle = isAA || !isUI ? '#FFFFFF' : '#0D0D0F';
+        ctx.font = '700 8.5px monospace';
+        ctx.fillText(isAAA ? 'AAA' : isAA ? 'AA 1.4.3' : isUI ? 'UI 1.4.11' : 'FAIL', c3x + colW - 71, py + 25);
+      });
+
+      // Footer
+      ctx.strokeStyle = '#0D0D0F'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(42, 796); ctx.lineTo(1148, 796); ctx.stroke();
+      ctx.fillStyle = '#5C5C62'; ctx.font = '400 9.5px monospace';
+      ctx.fillText(`RATIO: ${state.ratioPreset.toUpperCase()} · HARMONY: ${mode.label.toUpperCase()} · ${printSafeCount}/${state.swatches.length} PRINT SAFE`, 42, 816);
+      ctx.fillText('A4 LANDSCAPE (297 × 210 MM) · PAGE 01 / 01', 910, 816);
+
+      return canvas;
+    }
+
+    function buildPdfFromJpeg(jpegBytes, imgW, imgH) {
+      const enc = (str) => {
+        const arr = new Uint8Array(str.length);
+        for (let i = 0; i < str.length; i++) arr[i] = str.charCodeAt(i) & 0xFF;
+        return arr;
+      };
+      const parts = [];
+      const offsets = [0];
+      let bytePos = 0;
+      const push = (u8) => { parts.push(u8); bytePos += u8.length; };
+      const pushObj = (num, bodyBytes) => {
+        offsets[num] = bytePos;
+        push(enc(`${num} 0 obj\n`));
+        push(bodyBytes);
+        push(enc('\nendobj\n'));
+      };
+
+      push(enc('%PDF-1.4\n%' + String.fromCharCode(0xE2, 0xE3, 0xCF, 0xD3) + '\n'));
+      pushObj(1, enc('<< /Type /Catalog /Pages 2 0 R >>'));
+      pushObj(2, enc('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+      pushObj(3, enc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+
+      const imHead = enc(`<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+      const imTail = enc('\nendstream');
+      const imAll = new Uint8Array(imHead.length + jpegBytes.length + imTail.length);
+      imAll.set(imHead, 0);
+      imAll.set(jpegBytes, imHead.length);
+      imAll.set(imTail, imHead.length + jpegBytes.length);
+      pushObj(4, imAll);
+
+      const contentStr = 'q 841.89 0 0 595.28 0 0 cm /Im0 Do Q';
+      pushObj(5, enc(`<< /Length ${contentStr.length} >>\nstream\n${contentStr}\nendstream`));
+
+      const xrefStart = bytePos;
+      let xref = `xref\n0 6\n0000000000 65535 f \n`;
+      for (let i = 1; i <= 5; i++) {
+        xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      xref += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      push(enc(xref));
+
+      const total = parts.reduce((a, b) => a + b.length, 0);
+      const out = new Uint8Array(total);
+      let pos = 0;
+      parts.forEach((u8) => { out.set(u8, pos); pos += u8.length; });
+      return new Blob([out], { type: 'application/pdf' });
+    }
+
+    function exportReportPdf() {
+      const W = 2380, H = 1684; // 200 DPI A4 Landscape
+      const canvas = renderA4ReportToCanvas(W, H);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const b64 = dataUrl.split(',')[1];
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const pdfBlob = buildPdfFromJpeg(bytes, W, H);
+      downloadFile(pdfBlob, 'client-colour-report-a4.pdf');
+      showToast('Downloaded A4 Landscape PDF');
+    }
+
+    function exportReportPng300Dpi() {
+      const canvas = renderA4ReportToCanvas(3508, 2480);
+      canvas.toBlob((pngBlob) => {
+        if (pngBlob) { downloadFile(pngBlob, 'client-colour-report-a4-300dpi.png'); showToast('Downloaded A4 Landscape 300 DPI PNG'); }
+      }, 'image/png');
+    }
+
+    function exportShareableReportHtml() {
+      const sheet = document.getElementById('a4ReportSheet');
+      const title = (document.getElementById('reportProjectTitle') && document.getElementById('reportProjectTitle').value) || 'Client Colour Report';
+      const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #ECECE8; font-family: 'Helvetica Neue', Arial, sans-serif; display: flex; justify-content: center; }
+  .sheet { width: 297mm; height: 210mm; background: #FFFFFF; padding: 14mm 16mm 12mm; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #0D0D0F; }
+  @media print { body { padding: 0; background: #FFFFFF; } .sheet { border: none; } }
+</style></head><body><div class="sheet">${sheet.innerHTML}</div></body></html>`;
+      downloadFile(new Blob([doc], { type: 'text/html;charset=utf-8' }), 'client-colour-report-a4.html');
+      showToast('Exported standalone A4 HTML presentation');
+    }
+
+    document.getElementById('btnOpenReport').addEventListener('click', openClientReport);
+    document.getElementById('btnDockReport').addEventListener('click', openClientReport);
+    document.getElementById('btnCloseReport').addEventListener('click', closeClientReport);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeClientReport();
+    });
+    document.getElementById('reportModal').addEventListener('click', (e) => {
+      if (e.target.id === 'reportModal') closeClientReport();
+    });
+    document.getElementById('reportProjectTitle').addEventListener('input', renderClientReport);
+    document.getElementById('btnReportPdf').addEventListener('click', exportReportPdf);
+    document.getElementById('btnReportPrint').addEventListener('click', () => window.print());
+    document.getElementById('btnReportSvg').addEventListener('click', exportSvg);
+    document.getElementById('btnReportPng').addEventListener('click', exportReportPng300Dpi);
+    document.getElementById('btnReportHtml').addEventListener('click', exportShareableReportHtml);
+
+    renderAll();
+  </script>
+</body>
+</html>
